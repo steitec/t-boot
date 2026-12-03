@@ -88,14 +88,19 @@ Das wirkt nur bei Firmwares, die mitspielen (`lib/TBootApi/src/TBootApi.h`: `tbo
 (oft `spiffs`, das es hier nicht gibt). Transparente Isolation ohne Firmware-Anpassung ist – wie im Dokument
 beschrieben – der schwierigste Teil und noch nicht umgesetzt.
 
-## Stand / ungetestet
+## Stand
 
-Kompiliert ohne Warnungen im Projektcode; **nicht auf echter Hardware getestet.** Auf dem Gerät zu prüfen:
+Am 2026-12-03 auf einem T-Deck geprüft: Start bis zum Dashboard, Display-Farben, Touch-Ausrichtung und
+Trackball-Navigation funktionieren; der Speicher wird beim ersten Start formatiert.
 
-- Display-Farben/Inversion (TFT_eSPI-Flags in `platformio.ini`)
-- Touch-Ausrichtung (`TOUCH_SWAP_XY`, `TOUCH_INVERT_*` in `config.h`)
-- Trackball-Richtungen und Schrittweite (`kTrackballStep` in `Input.cpp`)
-- SD-Karte und Display am gemeinsamen SPI-Bus
+Noch nicht auf Hardware geprüft:
+
+- Installieren von SD-Karte und aus dem Katalog, Starten eines Slots, Rückkehr per `tbootReturnToLauncher()`
+- WLAN-Verbindung, Uhrzeit per NTP, Akkuanzeige
+- SD-Karte und Display gleichzeitig am gemeinsamen SPI-Bus
+
+Hinweis zu TFT_eSPI: Auf dem ESP32-S3 mit Arduino-Core 2.0.x ist `-D USE_FSPI_PORT` nötig, sonst stürzt
+das Gerät beim Display-Start ab (schwarzes Display, Neustartschleife).
 
 Die UI ist auf Englisch, weil die eingebauten LVGL-Schriften keine Umlaute enthalten
 (für Deutsch: Schrift mit `lv_font_conv` inkl. äöüß erzeugen).
