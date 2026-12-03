@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "firmwares": [
+    {
+      "id": "meshtastic",
+      "name": "Meshtastic",
+      "category": "Meshtastic",
+      "description": "Off-grid LoRa mesh messenger.",
+      "version": "2.5.0",
+      "size": 2150000,
+      "url": "https://example.org/firmware/meshtastic-t-deck-2.5.0.bin",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "changelog": "- Example entry\n- Replace URL and sha256 with real values"
+    },
+    {
+      "id": "meshcore",
+      "name": "MeshCore",
+      "category": "Meshtastic",
+      "description": "Lightweight LoRa mesh firmware.",
+      "version": "1.0.0",
+      "size": 1600000,
+      "url": "https://example.org/firmware/meshcore-t-deck.bin",
+      "sha256": "",
+      "changelog": ""
+    },
+    {
+      "id": "bruce",
+      "name": "Bruce",
+      "category": "Tools",
+      "description": "Multi-tool firmware.",
+      "version": "1.6",
+      "size": 3100000,
+      "url": "https://example.org/firmware/bruce-t-deck.bin",
+      "sha256": "",
+      "changelog": ""
+    }
+  ]
+}

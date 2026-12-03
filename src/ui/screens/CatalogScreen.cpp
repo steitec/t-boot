@@ -1,0 +1,218 @@
+#include <Arduino.h>
+#include "Screens.h"
+#include "app/BootManager.h"
+#include "config.h"
+#include "net/CatalogClient.h"
+#include "net/WiFiManager.h"
+#include "ui/components/Widgets.h"
+
+namespace {
+struct State {
+    lv_obj_t* search;
+    lv_obj_t* filter;
+    lv_obj_t* list;
+    lv_obj_t* status;
+    lv_timer_t* timer;
+    uint32_t generation = UINT32_MAX;
+    CatalogClient::State lastState = CatalogClient::State::Idle;
+    std::vector<String> categories;
+};
+State* cur = nullptr;
+
+void openEntry(lv_event_t* e) {
+    UIManager::show(ScreenId::CatalogDetail, static_cast<int>(reinterpret_cast<intptr_t>(lv_event_get_user_data(e))));
+}
+
+void rebuildFilter(State* st) {
+    st->categories = CatalogClient::categories();
+    String opts = "All";
+    for (auto& c : st->categories) opts += "\n" + c;
+    lv_dropdown_set_options(st->filter, opts.c_str());
+}
+
+void rebuildList(State* st) {
+    lv_obj_clean(st->list);
+    uint32_t sel = lv_dropdown_get_selected(st->filter);
+    String cat = sel > 0 && sel <= st->categories.size() ? st->categories[sel - 1] : String();
+    auto idx = CatalogClient::filter(lv_textarea_get_text(st->search), cat);
+    const auto& all = CatalogClient::entries();
+    for (int i : idx) {
+        const auto& e = all[i];
+        lv_obj_t* b = lv_button_create(st->list);
+        lv_obj_set_width(b, LV_PCT(100));
+        lv_obj_set_height(b, LV_SIZE_CONTENT);
+        lv_obj_set_flex_flow(b, LV_FLEX_FLOW_COLUMN);
+        lv_obj_set_style_pad_all(b, 5, 0);
+        lv_obj_set_style_pad_row(b, 1, 0);
+        lv_obj_t* t = lv_label_create(b);
+        String line = e.name + "  " + e.version;
+        if (e.size) line += "  (" + Ui::formatBytes(e.size) + ")";
+        lv_label_set_text(t, line.c_str());
+        lv_obj_t* d = lv_label_create(b);
+        lv_label_set_long_mode(d, LV_LABEL_LONG_DOT);
+        lv_obj_set_width(d, LV_PCT(100));
+        lv_obj_set_style_text_font(d, &lv_font_montserrat_12, 0);
+        lv_obj_set_style_text_opa(d, LV_OPA_70, 0);
+        String sub = "[" + e.category + "] " + e.description;
+        lv_label_set_text(d, sub.c_str());
+        lv_obj_add_event_cb(b, openEntry, LV_EVENT_CLICKED, reinterpret_cast<void*>(static_cast<intptr_t>(i)));
+    }
+    if (idx.empty()) {
+        lv_obj_t* l = lv_label_create(st->list);
+        lv_label_set_text(l, CatalogClient::entries().empty() ? "Catalog is empty." : "No matches.");
+    }
+}
+
+void updateStatus(State* st) {
+    switch (CatalogClient::state()) {
+        case CatalogClient::State::Loading: lv_label_set_text(st->status, LV_SYMBOL_REFRESH " Loading catalog..."); break;
+        case CatalogClient::State::Error:
+            lv_label_set_text_fmt(st->status, LV_SYMBOL_WARNING " %s", CatalogClient::lastError().c_str());
+            break;
+        case CatalogClient::State::Ready:
+            lv_label_set_text_fmt(st->status, "%u firmwares", static_cast<unsigned>(CatalogClient::entries().size()));
+            break;
+        default:
+            lv_label_set_text(st->status, WiFiManager::connected() ? "Press refresh" : "Offline - connect WiFi in Settings");
+    }
+}
+
+void tick(lv_timer_t* t) {
+    auto* st = static_cast<State*>(lv_timer_get_user_data(t));
+    updateStatus(st);
+    if (st->generation != CatalogClient::generation()) {
+        st->generation = CatalogClient::generation();
+        rebuildFilter(st);
+        rebuildList(st);
+    }
+}
+
+void onFilterChanged(lv_event_t* e) { rebuildList(static_cast<State*>(lv_event_get_user_data(e))); }
+void onRefresh(lv_event_t*) { CatalogClient::refreshAsync(); }
+
+// --- detail ------------------------------------------------------------------------
+void installCb(lv_event_t* e) {
+    int packed = static_cast<int>(reinterpret_cast<intptr_t>(lv_event_get_user_data(e)));
+    int index = packed >> 4, slot = packed & 0xF;
+    const auto& all = CatalogClient::entries();
+    if (index < 0 || index >= static_cast<int>(all.size())) return;
+    const auto& c = all[index];
+    FirmwareInstaller::Job job;
+    job.source = FirmwareInstaller::Source::Http;
+    job.location = c.url;
+    job.slot = slot;
+    job.name = c.name;
+    job.version = c.version;
+    job.catalogId = c.id;
+    job.sha256 = c.sha256;
+    if (!WiFiManager::connected()) {
+        Dialogs::message("Offline", "Connect to WiFi first (Settings).");
+        return;
+    }
+    InstallScreen::startJob(job);
+}
+}  // namespace
+
+namespace CatalogScreen {
+lv_obj_t* create() {
+    lv_obj_t* scr = Ui::makeScreen();
+    lv_obj_t* hdr = Ui::header(scr, "Online Catalog");
+    auto* st = new State{};
+    cur = st;
+
+    lv_obj_t* refresh = Ui::button(hdr, LV_SYMBOL_REFRESH, onRefresh);
+    lv_obj_set_size(refresh, 40, 28);
+    st->status = lv_label_create(hdr);
+    lv_obj_set_flex_grow(st->status, 1);
+    lv_label_set_long_mode(st->status, LV_LABEL_LONG_DOT);
+    lv_obj_set_style_text_font(st->status, &lv_font_montserrat_12, 0);
+
+    lv_obj_t* row = lv_obj_create(scr);
+    lv_obj_remove_style_all(row);
+    lv_obj_set_size(row, LV_PCT(100), LV_SIZE_CONTENT);
+    lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW);
+    lv_obj_set_style_pad_column(row, 4, 0);
+    st->search = lv_textarea_create(row);
+    lv_textarea_set_one_line(st->search, true);
+    lv_textarea_set_placeholder_text(st->search, LV_SYMBOL_EYE_OPEN " Search");
+    lv_obj_set_flex_grow(st->search, 1);
+    lv_obj_add_event_cb(st->search, onFilterChanged, LV_EVENT_VALUE_CHANGED, st);
+    st->filter = lv_dropdown_create(row);
+    lv_obj_set_width(st->filter, 120);
+    lv_obj_add_event_cb(st->filter, onFilterChanged, LV_EVENT_VALUE_CHANGED, st);
+
+    st->list = lv_obj_create(scr);
+    lv_obj_set_width(st->list, LV_PCT(100));
+    lv_obj_set_flex_grow(st->list, 1);
+    lv_obj_set_flex_flow(st->list, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_style_pad_all(st->list, 3, 0);
+    lv_obj_set_style_pad_row(st->list, 3, 0);
+
+    if (CatalogClient::entries().empty() && WiFiManager::connected()) CatalogClient::refreshAsync();
+    st->timer = lv_timer_create(tick, 300, st);
+    tick(st->timer);
+    Ui::onDelete(scr, [st]() {
+        lv_timer_delete(st->timer);
+        if (cur == st) cur = nullptr;
+        delete st;
+    });
+    return scr;
+}
+
+lv_obj_t* createDetail(int index) {
+    lv_obj_t* scr = Ui::makeScreen();
+    Ui::header(scr, "Details", ScreenId::Catalog);
+    const auto& all = CatalogClient::entries();
+    if (index < 0 || index >= static_cast<int>(all.size())) return scr;
+    const auto& c = all[index];
+
+    lv_obj_t* body = lv_obj_create(scr);
+    lv_obj_set_width(body, LV_PCT(100));
+    lv_obj_set_flex_grow(body, 1);
+    lv_obj_set_flex_flow(body, LV_FLEX_FLOW_COLUMN);
+    lv_obj_set_style_pad_all(body, 6, 0);
+    lv_obj_set_style_pad_row(body, 4, 0);
+
+    lv_obj_t* name = lv_label_create(body);
+    lv_label_set_text(name, c.name.c_str());
+    lv_obj_set_style_text_font(name, &lv_font_montserrat_20, 0);
+
+    auto wrapLabel = [&](const String& text, const lv_font_t* font) {
+        lv_obj_t* l = lv_label_create(body);
+        lv_label_set_long_mode(l, LV_LABEL_LONG_WRAP);
+        lv_obj_set_width(l, LV_PCT(100));
+        lv_obj_set_style_text_font(l, font, 0);
+        lv_label_set_text(l, text.c_str());
+        return l;
+    };
+    String meta = "Version " + c.version + "  -  " + c.category;
+    if (c.size) meta += "  -  " + Ui::formatBytes(c.size);
+    wrapLabel(meta, &lv_font_montserrat_12);
+    wrapLabel(c.description, &lv_font_montserrat_14);
+    if (!c.changelog.isEmpty()) {
+        wrapLabel("Changelog", &lv_font_montserrat_16);
+        wrapLabel(c.changelog, &lv_font_montserrat_12);
+    }
+    if (c.sha256.isEmpty()) {
+        lv_obj_t* w = wrapLabel(LV_SYMBOL_WARNING " No SHA256 in catalog - integrity not verified", &lv_font_montserrat_12);
+        lv_obj_set_style_text_color(w, lv_palette_main(LV_PALETTE_ORANGE), 0);
+    }
+
+    lv_obj_t* row = lv_obj_create(scr);
+    lv_obj_remove_style_all(row);
+    lv_obj_set_size(row, LV_PCT(100), LV_SIZE_CONTENT);
+    lv_obj_set_flex_flow(row, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(row, LV_FLEX_ALIGN_SPACE_EVENLY, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_t* first = nullptr;
+    for (int s = 0; s < SLOT_COUNT; ++s) {
+        SlotInfo si = BootManager::info(s);
+        String text = String(LV_SYMBOL_DOWNLOAD " Slot ") + (s + 1);
+        if (si.valid && si.catalogId == c.id) text = String(LV_SYMBOL_REFRESH " Slot ") + (s + 1);
+        lv_obj_t* b = Ui::button(row, text.c_str(), installCb, reinterpret_cast<void*>(static_cast<intptr_t>((index << 4) | s)));
+        lv_obj_set_height(b, 32);
+        if (!first || (si.valid && si.catalogId == c.id)) first = b;
+    }
+    if (first) lv_group_focus_obj(first);
+    return scr;
+}
+}  // namespace CatalogScreen

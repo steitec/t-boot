@@ -1,0 +1,173 @@
+#include <Arduino.h>
+#include <esp_ota_ops.h>
+#include "Screens.h"
+#include "app/Settings.h"
+#include "config.h"
+#include "net/WiFiManager.h"
+#include "storage/LittleFSManager.h"
+#include "storage/SlotStorage.h"
+#include "ui/components/StatusBar.h"
+#include "ui/components/Widgets.h"
+
+namespace {
+const uint8_t kTimeouts[] = {3, 5, 10, 20};
+
+struct State {
+    lv_obj_t* wifiLabel;
+    lv_timer_t* timer;
+};
+
+void updateWifi(State* st) {
+    if (WiFiManager::connected())
+        lv_label_set_text_fmt(st->wifiLabel, LV_SYMBOL_WIFI " %s  (%s)", WiFiManager::ssid().c_str(), WiFiManager::ip().c_str());
+    else
+        lv_label_set_text(st->wifiLabel, LV_SYMBOL_CLOSE " Not connected");
+}
+void tick(lv_timer_t* t) { updateWifi(static_cast<State*>(lv_timer_get_user_data(t))); }
+
+void askPassword(const WifiNetwork& n) {
+    if (!n.secure) {
+        WiFiManager::connect(n.ssid, "");
+        return;
+    }
+    String ssid = n.ssid;
+    Dialogs::textInput("Password for " + ssid, "Password", true, [ssid](const String& pw) { WiFiManager::connect(ssid, pw); });
+}
+
+void scanCb(lv_event_t*) {
+    WiFiManager::startScan();
+    lv_obj_t* busy = Dialogs::busy("Scanning WiFi...");
+    lv_timer_create(
+        [](lv_timer_t* t) {
+            if (!WiFiManager::scanDone()) return;
+            Dialogs::close(static_cast<lv_obj_t*>(lv_timer_get_user_data(t)));
+            lv_timer_delete(t);
+            auto nets = WiFiManager::scanResults();
+            if (nets.empty()) {
+                Dialogs::message("WiFi", "No networks found.");
+                return;
+            }
+            std::vector<String> items;
+            for (auto& n : nets) items.push_back(String(n.secure ? LV_SYMBOL_EYE_CLOSE " " : "") + n.ssid + "  (" + n.rssi + " dBm)");
+            Dialogs::list("Select network", items, [nets](int i) {
+                if (i >= 0) askPassword(nets[i]);
+            });
+        },
+        300, busy);
+}
+
+void forgetCb(lv_event_t*) {
+    Dialogs::choice("Forget WiFi?", "Stored credentials will be removed.", {"Forget", "Cancel"}, [](int i) {
+        if (i == 0) WiFiManager::forget();
+    });
+}
+
+void autobootCb(lv_event_t* e) {
+    Settings::autoBoot = lv_obj_has_state(static_cast<lv_obj_t*>(lv_event_get_target(e)), LV_STATE_CHECKED);
+    Settings::save();
+}
+void timeoutCb(lv_event_t* e) {
+    Settings::autoBootSec = kTimeouts[lv_dropdown_get_selected(static_cast<lv_obj_t*>(lv_event_get_target(e)))];
+    Settings::save();
+}
+void themeCb(lv_event_t* e) {
+    Settings::darkTheme = lv_dropdown_get_selected(static_cast<lv_obj_t*>(lv_event_get_target(e))) == 0;
+    Settings::save();
+    UIManager::applyTheme();
+    UIManager::show(ScreenId::Settings);
+}
+void formatCb(lv_event_t*) {
+    Dialogs::choice("Format storage?", "Deletes ALL data of all slots, shared files and the catalog cache.",
+                    {"Format", "Cancel"}, [](int i) {
+                        if (i != 0) return;
+                        bool ok = LittleFSManager::format();
+                        SlotStorage::ensureLayout();
+                        Dialogs::message("Storage", ok ? "Storage formatted." : "Format failed.");
+                    });
+}
+void rebootCb(lv_event_t*) { esp_restart(); }
+
+lv_obj_t* section(lv_obj_t* parent, const char* title) {
+    lv_obj_t* l = lv_label_create(parent);
+    lv_label_set_text(l, title);
+    lv_obj_set_style_text_font(l, &lv_font_montserrat_16, 0);
+    lv_obj_set_style_text_color(l, lv_theme_get_color_primary(parent), 0);
+    return l;
+}
+
+lv_obj_t* row(lv_obj_t* parent, const char* label) {
+    lv_obj_t* r = lv_obj_create(parent);
+    lv_obj_remove_style_all(r);
+    lv_obj_set_size(r, LV_PCT(100), LV_SIZE_CONTENT);
+    lv_obj_set_flex_flow(r, LV_FLEX_FLOW_ROW);
+    lv_obj_set_flex_align(r, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+    lv_obj_set_style_pad_column(r, 6, 0);
+    if (label) {
+        lv_obj_t* l = lv_label_create(r);
+        lv_label_set_text(l, label);
+    }
+    return r;
+}
+}  // namespace
+
+namespace SettingsScreen {
+lv_obj_t* create() {
+    lv_obj_t* scr = Ui::makeScreen();
+    Ui::header(scr, "Settings");
+    auto* st = new State{};
+
+    section(scr, LV_SYMBOL_WIFI " WiFi");
+    st->wifiLabel = lv_label_create(scr);
+    lv_obj_t* r = row(scr, nullptr);
+    lv_obj_t* first = Ui::button(r, LV_SYMBOL_REFRESH " Scan & connect", scanCb);
+    Ui::button(r, LV_SYMBOL_TRASH " Forget", forgetCb);
+
+    section(scr, LV_SYMBOL_POWER " Boot");
+    r = row(scr, "Auto-boot last slot");
+    lv_obj_t* sw = lv_switch_create(r);
+    if (Settings::autoBoot) lv_obj_add_state(sw, LV_STATE_CHECKED);
+    lv_obj_add_event_cb(sw, autobootCb, LV_EVENT_VALUE_CHANGED, nullptr);
+
+    r = row(scr, "Auto-boot timeout");
+    lv_obj_t* dd = lv_dropdown_create(r);
+    lv_dropdown_set_options(dd, "3 s\n5 s\n10 s\n20 s");
+    lv_obj_set_width(dd, 90);
+    for (uint32_t i = 0; i < sizeof(kTimeouts); ++i)
+        if (kTimeouts[i] == Settings::autoBootSec) lv_dropdown_set_selected(dd, i);
+    lv_obj_add_event_cb(dd, timeoutCb, LV_EVENT_VALUE_CHANGED, nullptr);
+
+    section(scr, LV_SYMBOL_IMAGE " Display");
+    r = row(scr, "Theme");
+    dd = lv_dropdown_create(r);
+    lv_dropdown_set_options(dd, "Dark\nLight");
+    lv_obj_set_width(dd, 90);
+    lv_dropdown_set_selected(dd, Settings::darkTheme ? 0 : 1);
+    lv_obj_add_event_cb(dd, themeCb, LV_EVENT_VALUE_CHANGED, nullptr);
+
+    section(scr, LV_SYMBOL_DRIVE " Storage");
+    lv_obj_t* fs = lv_label_create(scr);
+    lv_label_set_text_fmt(fs, "LittleFS: %s used of %s", Ui::formatBytes(LittleFSManager::usedBytes()).c_str(),
+                          Ui::formatBytes(LittleFSManager::totalBytes()).c_str());
+    r = row(scr, nullptr);
+    Ui::button(r, LV_SYMBOL_WARNING " Format storage", formatCb);
+
+    section(scr, LV_SYMBOL_HOME " About");
+    lv_obj_t* about = lv_label_create(scr);
+    lv_obj_set_style_text_font(about, &lv_font_montserrat_12, 0);
+    const esp_partition_t* running = esp_ota_get_running_partition();
+    lv_label_set_text_fmt(about, "%s %s\nRunning from: %s\nHeap free: %u KB   PSRAM free: %u KB", TBOOT_NAME, TBOOT_VERSION,
+                          running ? running->label : "?", static_cast<unsigned>(ESP.getFreeHeap() / 1024),
+                          static_cast<unsigned>(ESP.getFreePsram() / 1024));
+    r = row(scr, nullptr);
+    Ui::button(r, LV_SYMBOL_REFRESH " Reboot", rebootCb);
+
+    updateWifi(st);
+    st->timer = lv_timer_create(tick, 1000, st);
+    Ui::onDelete(scr, [st]() {
+        lv_timer_delete(st->timer);
+        delete st;
+    });
+    lv_group_focus_obj(first);
+    return scr;
+}
+}  // namespace SettingsScreen
