@@ -26,19 +26,29 @@ void setup() {
     UIManager::showSplash();
 
     // "Hold a key" while the splash is visible keeps us in the launcher.
-    const bool stay = Input::anyKeyHeld(BOOT_HOLD_CHECK_MS);
+    String heldWhat;
+    const bool stay = Input::anyKeyHeld(BOOT_HOLD_CHECK_MS, &heldWhat);
 
     if (!LittleFSManager::begin()) Serial.println("[tboot] LittleFS mount failed");
     SlotStorage::ensureLayout();
 
     // The launcher is running, so no slot is active right now.
     SlotStorage::markActive(-1);
+    // The T-Boot bootloader brings us here on every hard reset, while otadata
+    // may still point to the last slot. Clear it so that a soft restart of
+    // T-Boot itself (reboot button, crash) comes back to T-Boot.
+    const esp_partition_t* factory =
+        esp_partition_find_first(ESP_PARTITION_TYPE_APP, ESP_PARTITION_SUBTYPE_APP_FACTORY, nullptr);
+    if (factory && esp_ota_get_boot_partition() != factory) esp_ota_set_boot_partition(factory);
 
     WiFiManager::begin();
     CatalogClient::loadCache();
 
     const int last = Settings::lastSlot;
-    if (!stay && Settings::autoBoot && last >= 0 && BootManager::info(last).valid)
+    const bool lastValid = last >= 0 && BootManager::info(last).valid;
+    Serial.printf("[tboot] boot: reset=%d held=%s autoboot=%d last=%d valid=%d\n", static_cast<int>(esp_reset_reason()),
+                  stay ? heldWhat.c_str() : "no", Settings::autoBoot, last, lastValid);
+    if (!stay && Settings::autoBoot && lastValid)
         UIManager::show(ScreenId::AutoBoot, last);
     else
         UIManager::show(ScreenId::Dashboard);

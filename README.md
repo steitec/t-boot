@@ -16,6 +16,7 @@ LVGL 9.2, TFT_eSPI, ArduinoJson 7.
 
 `scripts/tboot_flash.py` passt den Upload an die Partitionstabelle an:
 - Launcher wird nach `0x20000` (factory) geflasht.
+- Statt des Arduino-Bootloaders wird der T-Boot-Bootloader (`bootloader/prebuilt/`) nach `0x0` geschrieben.
 - Statt `boot_app0.bin` (läge bei `0xE000` mitten in `nvs` und würde `ota_0` als Boot-Slot setzen)
   wird ein leeres otadata nach `0xF000` geschrieben, damit der Bootloader den Launcher startet.
 
@@ -41,6 +42,8 @@ src/storage/    LittleFSManager, SlotStorage (Isolation)
 src/installer/  FirmwareInstaller (SD/HTTP(S) -> esp_ota_* in Slot)
 src/hardware/   Display (ST7789 + LVGL), Input (Touch GT911, Tastatur, Trackball), Power
 lib/TBootApi/   Header für Firmwares, die mit T-Boot zusammenarbeiten
+bootloader/     eigener Bootloader (ESP-IDF 4.4.7) + fertiges Image in prebuilt/
+examples/slot-test/  kleine Test-Firmware für die Slots (nutzt TBootApi)
 include/        config.h (Pins, URLs, Tunables), lv_conf.h
 ```
 
@@ -60,22 +63,47 @@ und bei Abweichung verworfen. TLS-Zertifikate werden **nicht** geprüft, die Int
 
 Katalogformat: `docs/catalog.example.json`. Die URL steht in `include/config.h` (`CATALOG_URL`) und ist ein Platzhalter.
 
-## Boot-Ablauf – wichtige Abweichung vom Dokument
+## Boot-Ablauf und eigener Bootloader
 
-Das Dokument geht davon aus, dass der Bootloader immer zuerst die factory-Partition lädt.
-**Das stimmt beim Standard-Bootloader nicht:** Sobald otadata auf einen Slot zeigt, startet der Bootloader
-diesen Slot direkt. T-Boot läuft also nur, wenn
+T-Boot bringt einen eigenen Second-Stage-Bootloader mit (`bootloader/`, ESP-IDF v4.4.7). Er entscheidet
+nach dem Reset-Grund:
 
-1. otadata leer ist (Erstinstallation, oder nach „Zurück zum Launcher“), oder
-2. eine Firmware per `tbootReturnToLauncher()` (TBootApi) zurückspringt, oder
-3. man otadata manuell löscht: `esptool.py --chip esp32s3 erase_region 0xF000 0x2000`.
+| Ereignis | Start |
+|---|---|
+| Einschalten, Brownout, USB-Reset (harter Reset) | **T-Boot** |
+| `esp_restart()`, Absturz, Watchdog, Aufwachen aus Deep Sleep (weicher Reset) | Slot laut otadata |
 
-Umgesetzt ist: Start eines Slots = Boot-Zeiger setzen + Neustart. Wenn T-Boot läuft, gilt der Ablauf aus dem
-Dokument (Taste während des Splash halten → im Launcher bleiben, sonst Auto-Boot mit Countdown, falls aktiviert).
+Damit gilt:
 
-Damit „Taste beim Einschalten → Launcher“ für **jede** Firmware klappt, braucht es einen eigenen Bootloader
-(ESP-IDF-Bootloader-Hook, der z. B. den Trackball-Klick nach dem Reset abfragt und dann factory bootet).
-Das ist der nächste sinnvolle Schritt und mit dem Arduino-Build allein nicht möglich.
+- Nach dem Einschalten startet immer T-Boot. Mit Auto-Boot (Standard: an) startet nach dem Countdown die
+  zuletzt genutzte Firmware; eine Taste oder Berührung bricht ab und zeigt das Dashboard.
+- T-Boot startet einen Slot, indem es otadata setzt und neu startet.
+- Eine gestartete Firmware übersteht ihre eigenen Neustarts und Abstürze, ohne angepasst zu werden.
+- T-Boot setzt otadata beim eigenen Start zurück, damit ein Neustart aus T-Boot wieder in T-Boot landet.
+- `tbootReturnToLauncher()` (TBootApi) springt aus einer Firmware sofort zurück.
+
+Auf dem T-Deck geprüft (2026-12-03) mit `examples/slot-test`: Einschalten → T-Boot → Countdown → Slot;
+`esp_restart()` und `abort()` in der Firmware → bleibt im Slot; Trackball-Klick → T-Boot.
+Der Einschalter liefert bei angestecktem USB den Reset-Grund `0x15` (USB), nicht `0x01`; beide gelten als hart.
+
+Einschränkung: Firmwares mit eigenem OTA-Update setzen selbst otadata und schreiben in den nächsten Slot.
+Sie können so eine andere installierte Firmware überschreiben. Updates daher über T-Boot installieren.
+
+### Bootloader bauen
+
+Das fertige Image liegt in `bootloader/prebuilt/tboot_bootloader.bin` und wird von `pio run -t upload`
+automatisch an `0x0` geschrieben. Neu bauen nur bei Änderungen an `bootloader/`:
+
+```bash
+git clone --depth 1 -b v4.4.7 https://github.com/espressif/esp-idf.git ~/esp/esp-idf-v4.4.7
+git -C ~/esp/esp-idf-v4.4.7 submodule update --init --depth 1
+python3 -m venv ~/esp/venv-idf44
+~/esp/venv-idf44/bin/pip install kconfiglib==13.7.1 future pyparsing==2.3.1 bitstring pyserial reedsolo ecdsa cryptography
+IDF_PATH=~/esp/esp-idf-v4.4.7 TBOOT_PYTHON=~/esp/venv-idf44/bin/python bootloader/build.sh
+```
+
+Der Compiler kommt aus PlatformIO (`toolchain-xtensa-esp32s3`, esp-2021r2-patch5 – dieselbe Version, die
+IDF 4.4 erwartet).
 
 ## Datenisolation
 
@@ -90,14 +118,14 @@ beschrieben – der schwierigste Teil und noch nicht umgesetzt.
 
 ## Stand
 
-Am 2026-12-03 auf einem T-Deck geprüft: Start bis zum Dashboard, Display-Farben, Touch-Ausrichtung und
-Trackball-Navigation funktionieren; der Speicher wird beim ersten Start formatiert.
+Am 2026-12-03 auf einem T-Deck geprüft: Start bis zum Dashboard, Display-Farben, Touch-Ausrichtung,
+Trackball-Navigation, Formatieren des Speichers beim ersten Start, Bootloader und Auto-Boot (siehe oben),
+Installation von SD-Karte und Start der installierten Firmware.
 
 Noch nicht auf Hardware geprüft:
 
-- Installieren von SD-Karte und aus dem Katalog, Starten eines Slots, Rückkehr per `tbootReturnToLauncher()`
+- Installation aus dem Online-Katalog
 - WLAN-Verbindung, Uhrzeit per NTP, Akkuanzeige
-- SD-Karte und Display gleichzeitig am gemeinsamen SPI-Bus
 
 Hinweis zu TFT_eSPI: Auf dem ESP32-S3 mit Arduino-Core 2.0.x ist `-D USE_FSPI_PORT` nötig, sonst stürzt
 das Gerät beim Display-Start ab (schwarzes Display, Neustartschleife).

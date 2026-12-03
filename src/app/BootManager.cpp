@@ -8,6 +8,14 @@
 namespace {
 String key(const char* base, int slot) { return String(base) + slot; }
 
+// Short fingerprint of the app image (from its ELF SHA256) to detect slots
+// that were rewritten outside T-Boot, so stale metadata is not shown.
+String fingerprint(const esp_app_desc_t& d) {
+    char buf[17];
+    for (int i = 0; i < 8; ++i) snprintf(buf + i * 2, 3, "%02x", d.app_elf_sha256[i]);
+    return buf;
+}
+
 // Size of a valid app image: header + segments (+ checksum/hash padding).
 uint32_t imageLength(const esp_partition_t* p) {
     esp_image_header_t hdr;
@@ -50,7 +58,15 @@ SlotInfo info(int slot) {
     s.version = p.getString(key("v", slot).c_str(), "");
     s.catalogId = p.getString(key("id", slot).c_str(), "");
     s.imageSize = p.getUInt(key("sz", slot).c_str(), 0);
+    const String fp = p.getString(key("fp", slot).c_str(), "");
     p.end();
+
+    if (fp != fingerprint(desc)) {  // metadata belongs to another image
+        s.name = "";
+        s.version = "";
+        s.catalogId = "";
+        s.imageSize = 0;
+    }
 
     if (s.name.isEmpty()) s.name = desc.project_name;
     if (s.version.isEmpty()) s.version = desc.version;
@@ -65,6 +81,10 @@ void saveMeta(int slot, const String& name, const String& version, const String&
     p.putString(key("v", slot).c_str(), version);
     p.putString(key("id", slot).c_str(), catalogId);
     p.putUInt(key("sz", slot).c_str(), size);
+    esp_app_desc_t desc;
+    const esp_partition_t* part = partition(slot);
+    if (part && esp_ota_get_partition_description(part, &desc) == ESP_OK)
+        p.putString(key("fp", slot).c_str(), fingerprint(desc));
     p.end();
 }
 
@@ -75,6 +95,7 @@ void clearMeta(int slot) {
     p.remove(key("v", slot).c_str());
     p.remove(key("id", slot).c_str());
     p.remove(key("sz", slot).c_str());
+    p.remove(key("fp", slot).c_str());
     p.end();
 }
 

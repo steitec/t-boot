@@ -198,11 +198,18 @@ void setGroup(lv_group_t* group) {
     if (keyIndev) lv_indev_set_group(keyIndev, group);
 }
 
-bool anyKeyHeld(uint32_t windowMs) {
+bool anyKeyHeld(uint32_t windowMs, String* what) {
     const uint32_t start = millis();
     while (millis() - start < windowMs) {
-        if (digitalRead(PIN_TB_PRESS) == LOW) return true;
-        if (readKeyboard() != 0) return true;
+        if (digitalRead(PIN_TB_PRESS) == LOW) {
+            if (what) *what = String("trackball button after ") + (millis() - start) + " ms";
+            return true;
+        }
+        char c = readKeyboard();
+        if (c != 0) {
+            if (what) *what = String("keyboard byte 0x") + String(static_cast<uint8_t>(c), HEX) + " after " + (millis() - start) + " ms";
+            return true;
+        }
         delay(20);
     }
     return false;

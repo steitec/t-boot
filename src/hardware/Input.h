@@ -1,4 +1,5 @@
 #pragma once
+#include <Arduino.h>
 #include <lvgl.h>
 #include <stdint.h>
 
@@ -8,7 +9,8 @@ void begin();
 void attachLvgl(lv_group_t* group);
 void setGroup(lv_group_t* group);
 // True while any key / the trackball button is held (used at boot).
-bool anyKeyHeld(uint32_t windowMs);
+// `what` (optional) receives a short description of what was detected.
+bool anyKeyHeld(uint32_t windowMs, String* what = nullptr);
 // Increments on every user interaction (touch, key, trackball).
 uint32_t activityCounter();
 }
