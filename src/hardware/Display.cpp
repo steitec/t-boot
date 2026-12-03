@@ -60,6 +60,8 @@ void begin() {
 
 lv_display_t* lvDisplay() { return disp; }
 
+SPIClass& spi() { return tft.getSPIinstance(); }
+
 void setBacklight(bool on) {
     pinMode(PIN_TFT_BL, OUTPUT);
     digitalWrite(PIN_TFT_BL, on ? HIGH : LOW);

@@ -1,4 +1,5 @@
 #pragma once
+#include <SPI.h>
 #include <lvgl.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/semphr.h>
@@ -8,6 +9,8 @@ namespace Display {
 void begin();
 lv_display_t* lvDisplay();
 void setBacklight(bool on);
+// SPI bus instance used by the display; the SD card must use the same one.
+SPIClass& spi();
 }
 
 // The display, SD card and LoRa radio share one SPI bus. Everything that talks

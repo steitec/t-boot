@@ -21,7 +21,7 @@ bool mountSd() {
     SpiBus::Guard g;
     if (sdReady && SD.cardType() != CARD_NONE) return true;
     SD.end();
-    sdReady = SD.begin(PIN_SD_CS, SPI, 10000000);
+    sdReady = SD.begin(PIN_SD_CS, Display::spi(), 10000000);
     return sdReady;
 }
 
