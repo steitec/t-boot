@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T-Boot Web Flasher</title>
+<script type="module" src="https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js?module"></script>
+<style>
+  :root {
+    --bg: #12161D; --surface: #1B212B; --raised: #262E3A; --line: #2E3746;
+    --text: #E4E8EE; --muted: #8D97A8; --teal: #5DB0A8; --blue: #6B9BD1; --amber: #D6A55C; --rose: #D4807F;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 20px 48px; }
+  h1 { color: var(--teal); font-weight: 600; margin: 0 0 4px; }
+  .version { color: var(--muted); margin: 0 0 24px; }
+  .shot { display: block; width: 320px; max-width: 100%; border-radius: 10px; margin: 0 0 24px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin: 0 0 24px; }
+  .card { background: var(--surface); border-radius: 12px; padding: 18px; border-top: 4px solid var(--accent); }
+  .card h2 { font-size: 18px; margin: 0 0 6px; color: var(--accent); }
+  .card p { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+  .install { --accent: var(--teal); }
+  .update { --accent: var(--blue); }
+  esp-web-install-button button {
+    background: var(--accent); color: #10141A; border: 0; border-radius: 8px; padding: 10px 18px;
+    font: inherit; font-weight: 600; cursor: pointer;
+  }
+  .note { background: var(--surface); border-left: 4px solid var(--amber); border-radius: 8px; padding: 12px 16px; color: var(--muted); font-size: 14px; }
+  .unsupported { color: var(--rose); font-size: 14px; }
+  a { color: var(--teal); }
+  ol { padding-left: 20px; color: var(--muted); }
+  footer { margin-top: 32px; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>T-Boot Web Flasher</h1>
+  <p class="version">Version __VERSION__ · LilyGO T-Deck and T-Deck Plus</p>
+  <img class="shot" src="dashboard.png" alt="T-Boot dashboard">
+
+  <ol>
+    <li>Connect the T-Deck by USB and switch it on.</li>
+    <li>Click <b>Install</b> or <b>Update</b> and pick the serial port (often "USB JTAG/serial debug unit").</li>
+    <li>When it is done, switch the T-Deck off and on.</li>
+  </ol>
+
+  <div class="cards">
+    <div class="card install">
+      <h2>Install</h2>
+      <p>First install: bootloader, partition table and T-Boot. Erases WiFi credentials and T-Boot settings;
+         installed firmware slots are kept.</p>
+      <esp-web-install-button manifest="manifest-install.json">
+        <button slot="activate">Install T-Boot</button>
+        <span slot="unsupported" class="unsupported">Your browser cannot flash devices. Use Chrome or Edge on a desktop computer.</span>
+        <span slot="not-allowed" class="unsupported">The page must be opened over HTTPS.</span>
+      </esp-web-install-button>
+    </div>
+    <div class="card update">
+      <h2>Update</h2>
+      <p>Replaces only T-Boot itself. Keeps WiFi, settings, installed slots and their data.</p>
+      <esp-web-install-button manifest="manifest-update.json">
+        <button slot="activate">Update T-Boot</button>
+        <span slot="unsupported" class="unsupported">Your browser cannot flash devices. Use Chrome or Edge on a desktop computer.</span>
+        <span slot="not-allowed" class="unsupported">The page must be opened over HTTPS.</span>
+      </esp-web-install-button>
+    </div>
+  </div>
+
+  <div class="note">
+    Flashing needs Chrome or Edge on a desktop computer (Web Serial). If the T-Deck is not found, hold the trackball
+    pressed while plugging in USB to enter download mode, then try again.
+  </div>
+
+  <footer>
+    <a href="https://github.com/steitec/t-boot">Repository</a> ·
+    <a href="https://github.com/steitec/t-boot/wiki">Wiki</a> ·
+    <a href="https://github.com/steitec/t-boot/releases">Releases</a> ·
+    Flashing by <a href="https://esphome.github.io/esp-web-tools/">ESP Web Tools</a>
+  </footer>
+</main>
+</body>
+</html>
