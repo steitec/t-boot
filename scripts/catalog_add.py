@@ -96,7 +96,11 @@ def main():
     run("git", "add", "catalog.json", cwd=a.catalog_dir)
     run("git", "commit", "-m", f"{a.name} {a.version}", cwd=a.catalog_dir)
     if not a.no_push:
-        run("git", "push", cwd=a.catalog_dir)
+        run("git", "push", "origin", "main", cwd=a.catalog_dir)
+        remotes = subprocess.run(["git", "remote"], cwd=a.catalog_dir, capture_output=True,
+                                 text=True).stdout.split()
+        if "nas" in remotes:
+            run("git", "push", "nas", "main", cwd=a.catalog_dir)
     print(f"done: {url}")
 
 
