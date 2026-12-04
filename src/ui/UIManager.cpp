@@ -9,6 +9,7 @@
 #include "screens/Screens.h"
 
 namespace {
+lv_obj_t* splashSub = nullptr;  // hint line of the splash, valid until the first show()
 lv_group_t* screenGroup = nullptr;
 std::vector<lv_group_t*> modalStack;
 
@@ -35,13 +36,21 @@ void applyTheme() {
     StatusBar::refreshStyle();
 }
 
+void splashStatus(const String& text) {
+    if (!splashSub) return;
+    lv_label_set_text(splashSub, text.c_str());
+    lv_obj_align(splashSub, LV_ALIGN_CENTER, 0, 22);
+    lv_timer_handler();
+}
+
 void showSplash() {
     lv_obj_t* scr = lv_obj_create(nullptr);
     lv_obj_t* title = lv_label_create(scr);
     lv_label_set_text(title, TBOOT_NAME);
     lv_obj_set_style_text_font(title, &lv_font_montserrat_28, 0);
     lv_obj_align(title, LV_ALIGN_CENTER, 0, -14);
-    lv_obj_t* sub = lv_label_create(scr);
+    splashSub = lv_label_create(scr);
+    lv_obj_t* sub = splashSub;
     lv_label_set_text(sub, "Hold a key to stay in the launcher");
     lv_obj_align(sub, LV_ALIGN_CENTER, 0, 22);
     lv_screen_load(scr);
@@ -51,6 +60,7 @@ void showSplash() {
 void show(ScreenId id, int param) {
     // Close any modal still open on the old screen.
     Dialogs::closeAll();
+    splashSub = nullptr;
     while (!modalStack.empty()) popModalGroup(modalStack.back());
 
     lv_group_remove_all_objs(screenGroup);

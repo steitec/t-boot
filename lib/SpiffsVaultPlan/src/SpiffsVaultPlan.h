@@ -31,6 +31,10 @@ struct LaunchPlan {
 
 LaunchPlan planLaunch(const State& s, int target, bool sdPresent);
 
+// Initial state when no state file exists yet: data already in the partition
+// (not blank) is credited to the slot that ran last, so it is not erased.
+State adopt(int lastSlot, bool partitionBlank);
+
 // State after a successful action.
 State afterBackup(State s);
 State afterSwitch(State s, int target);

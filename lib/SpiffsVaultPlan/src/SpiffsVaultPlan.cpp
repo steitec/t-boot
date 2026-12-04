@@ -23,6 +23,16 @@ LaunchPlan planLaunch(const State& s, int target, bool sdPresent) {
     return p;
 }
 
+State adopt(int lastSlot, bool partitionBlank) {
+    State s;
+    s.known = true;
+    if (lastSlot >= 0 && !partitionBlank) {
+        s.owner = lastSlot;
+        s.lastLaunched = lastSlot;
+    }
+    return s;
+}
+
 State afterBackup(State s) {
     if (s.owner >= 0 && s.owner < 8) s.backupMask |= static_cast<uint8_t>(1u << s.owner);
     s.lastLaunched = kNone;

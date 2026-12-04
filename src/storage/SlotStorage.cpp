@@ -4,6 +4,7 @@
 #include <nvs_flash.h>
 #include <nvs.h>
 #include "LittleFSManager.h"
+#include "SpiffsVault.h"
 #include "config.h"
 
 namespace SlotStorage {
@@ -25,6 +26,8 @@ size_t slotDataBytes(int slot) { return LittleFSManager::dirSize(slotDir(slot));
 bool wipeSlotData(int slot) {
     bool ok = LittleFSManager::removeRecursive(slotDir(slot));
     if (LittleFSManager::mounted()) LittleFS.mkdir(slotDir(slot));
+    // Its share of the spiffs partition (backup on SD, partition if it owns it).
+    SpiffsVault::wipe(slot);
     // Clear the slot's isolated NVS namespace as well.
     nvs_handle_t h;
     if (nvs_open(nvsNamespace(slot).c_str(), NVS_READWRITE, &h) == ESP_OK) {

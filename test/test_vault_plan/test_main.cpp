@@ -93,6 +93,21 @@ void roundtrip_serialize() {
     TEST_ASSERT_FALSE(parse("x y z").known);
 }
 
+void adopt_existing_data_for_last_slot() {
+    State s = adopt(0, false);
+    TEST_ASSERT_TRUE(s.known);
+    TEST_ASSERT_EQUAL(0, s.owner);
+    TEST_ASSERT_TRUE(dirty(s));  // gets saved at the next start
+}
+
+void adopt_blank_partition_owns_nothing() {
+    State s = adopt(0, true);
+    TEST_ASSERT_TRUE(s.known);
+    TEST_ASSERT_EQUAL(kNone, s.owner);
+}
+
+void adopt_without_last_slot_owns_nothing() { TEST_ASSERT_EQUAL(kNone, adopt(kNone, false).owner); }
+
 int main() {
     UNITY_BEGIN();
     RUN_TEST(unknown_state_is_noop);
@@ -109,5 +124,8 @@ int main() {
     RUN_TEST(wipe_owner_resets);
     RUN_TEST(wipe_other_slot_keeps_owner);
     RUN_TEST(roundtrip_serialize);
+    RUN_TEST(adopt_existing_data_for_last_slot);
+    RUN_TEST(adopt_blank_partition_owns_nothing);
+    RUN_TEST(adopt_without_last_slot_owns_nothing);
     return UNITY_END();
 }

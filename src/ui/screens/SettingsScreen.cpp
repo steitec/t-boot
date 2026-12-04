@@ -6,6 +6,7 @@
 #include "net/WiFiManager.h"
 #include "storage/LittleFSManager.h"
 #include "storage/SlotStorage.h"
+#include "storage/SpiffsVault.h"
 #include "ui/components/StatusBar.h"
 #include "ui/components/Widgets.h"
 
@@ -77,11 +78,12 @@ void themeCb(lv_event_t* e) {
     UIManager::show(ScreenId::Settings);
 }
 void formatCb(lv_event_t*) {
-    Dialogs::choice("Format storage?", "Deletes ALL data of all slots, shared files and the catalog cache.",
+    Dialogs::choice("Format storage?", "Deletes ALL data of all slots, shared files, the catalog cache and the spiffs partition.",
                     {"Format", "Cancel"}, [](int i) {
                         if (i != 0) return;
                         bool ok = LittleFSManager::format();
                         SlotStorage::ensureLayout();
+                        SpiffsVault::reset();
                         Dialogs::message("Storage", ok ? "Storage formatted." : "Format failed.");
                     });
 }

@@ -4,6 +4,7 @@
 #include "Settings.h"
 #include "config.h"
 #include "storage/SlotStorage.h"
+#include "storage/SpiffsVault.h"
 
 namespace {
 String key(const char* base, int slot) { return String(base) + slot; }
@@ -104,6 +105,7 @@ bool launch(int slot, String& error) {
     if (!p) { error = "Slot partition not found"; return false; }
     esp_app_desc_t desc;
     if (esp_ota_get_partition_description(p, &desc) != ESP_OK) { error = "Slot is empty"; return false; }
+    if (!SpiffsVault::prepareLaunch(slot, error)) return false;
 
     SlotStorage::markActive(slot);
     Settings::lastSlot = slot;

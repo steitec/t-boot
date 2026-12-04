@@ -1,4 +1,5 @@
 #pragma once
+#include <Arduino.h>
 #include <lvgl.h>
 
 enum class ScreenId {
@@ -15,6 +16,7 @@ enum class ScreenId {
 namespace UIManager {
 void begin();
 void showSplash();
+void splashStatus(const String& text);  // replaces the hint line on the splash
 void show(ScreenId id, int param = 0);
 void applyTheme();
 lv_group_t* group();

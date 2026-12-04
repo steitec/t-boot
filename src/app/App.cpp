@@ -12,6 +12,7 @@
 #include "net/WiFiManager.h"
 #include "storage/LittleFSManager.h"
 #include "storage/SlotStorage.h"
+#include "storage/SpiffsVault.h"
 #include "ui/UIManager.h"
 
 namespace App {
@@ -35,6 +36,8 @@ void setup() {
     // Migration from the 3-slot layout: drop metadata and data folder of the former slot 3.
     BootManager::clearMeta(2);
     if (LittleFSManager::mounted() && LittleFS.exists("/slot2")) LittleFSManager::removeRecursive("/slot2");
+    // Save the data the last firmware left in the spiffs partition to the SD card.
+    SpiffsVault::bootBackup([](int slot) { UIManager::splashStatus(String("Saving data of slot ") + (slot + 1) + "..."); });
 
     // The launcher is running, so no slot is active right now.
     SlotStorage::markActive(-1);
