@@ -17,6 +17,7 @@
 #define PIN_TFT_DC        11
 #define PIN_TFT_BL        42
 #define PIN_SD_CS         39
+#define SD_SPI_HZ         20000000   // SD card clock on the shared SPI bus
 #define PIN_RADIO_CS      9    // held HIGH so the LoRa chip stays off the shared SPI bus
 #define PIN_BAT_ADC       4
 #define PIN_TOUCH_INT     16

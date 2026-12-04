@@ -129,7 +129,7 @@ Meshtastic (und viele andere Firmwares) speichert seine Daten im LittleFS der Pa
 nur eine, sie gehört immer dem zuletzt gestarteten Slot. T-Boot hält die Daten pro Slot getrennt:
 
 - Beim Einschalten sichert T-Boot den Inhalt nach `/tboot/spiffs/slotN.bin` auf der SD-Karte, wenn der Slot seit
-  der letzten Sicherung lief (Hinweis „Saving data of slot N...“, etwa 5 s für 1 MB).
+  der letzten Sicherung lief (Hinweis „Saving data of slot N...“, etwa 3,6 s für 1 MB).
 - Beim Start eines anderen Slots spielt T-Boot dessen Sicherung zurück oder leert die Partition.
 - Ohne SD-Karte ist ein Wechsel nur möglich, wenn dabei nichts verloren geht. Sonst kommt
   „Insert the SD card…“ und der Slot startet nicht. Der zuletzt genutzte Slot startet immer.

@@ -13,7 +13,7 @@ bool mount() {
     // SD.cardType() keeps reporting a card after it was pulled, so mount afresh
     // every time; the callers (file browser, vault) are not in a hot path.
     SD.end();
-    ready = SD.begin(PIN_SD_CS, Display::spi(), 10000000);
+    ready = SD.begin(PIN_SD_CS, Display::spi(), SD_SPI_HZ);
     return ready;
 }
 

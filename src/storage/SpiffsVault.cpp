@@ -124,9 +124,10 @@ bool backup(const esp_partition_t* p, int slot) {
     const String path = backupPath(slot);
     const String tmp = path + ".tmp";
     const String bak = path + ".bak";
-    SD.remove(tmp);
     bool ok = false;
-    File f = SD.open(tmp, FILE_WRITE);
+    // Overwrite the .tmp of the previous backup in place when it has the right
+    // size: freeing and allocating 1 MB of clusters on every backup is slow.
+    File f = sizeIs(tmp, p->size) ? SD.open(tmp, "r+") : SD.open(tmp, FILE_WRITE);
     if (f) {
         ok = true;
         for (size_t off = 0; ok && off < p->size; off += kChunk)
@@ -138,7 +139,7 @@ bool backup(const esp_partition_t* p, int slot) {
         SD.remove(bak);
         if (SD.exists(path)) ok = SD.rename(path, bak);
         ok = ok && SD.rename(tmp, path);
-        if (ok) SD.remove(bak);
+        if (ok) SD.rename(bak, tmp);  // keep the old file as the next .tmp
     } else {
         SD.remove(tmp);
     }
