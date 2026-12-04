@@ -21,6 +21,7 @@ enum class State { Idle, Loading, Ready, Error };
 
 void loadCache();             // load the cached catalog (instant, offline)
 void refreshAsync();          // download in background task
+bool fresh();                 // downloaded in this session within the last 5 minutes
 State state();
 String lastError();
 uint32_t generation();        // increments whenever entries change

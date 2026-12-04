@@ -11,6 +11,7 @@
 namespace {
 std::vector<CatalogEntry> items;
 volatile CatalogClient::State st = CatalogClient::State::Idle;
+uint32_t fetchedAtMs = 0;  // 0 = not downloaded since boot (the list may come from the cache)
 String err;
 volatile uint32_t gen = 0;
 String pendingJson;   // handed from the download task to the UI thread
@@ -75,6 +76,7 @@ void applyPending() {
     if (parse(pendingJson, parsed, e)) {
         items = std::move(parsed);
         gen++;
+        fetchedAtMs = millis() | 1;
         if (LittleFSManager::mounted()) {
             File f = LittleFS.open(CATALOG_CACHE, "w");
             if (f) { f.print(pendingJson); f.close(); }
@@ -111,6 +113,10 @@ void refreshAsync() {
     err = "";
     st = State::Loading;
     xTaskCreatePinnedToCore(downloadTask, "catalog", 12288, nullptr, 1, nullptr, 0);
+}
+
+bool fresh() {
+    return fetchedAtMs != 0 && millis() - fetchedAtMs < 5 * 60 * 1000UL;
 }
 
 State state() {

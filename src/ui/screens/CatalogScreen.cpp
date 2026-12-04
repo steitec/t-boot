@@ -162,7 +162,9 @@ lv_obj_t* create() {
     lv_obj_set_style_pad_all(st->list, 3, 0);
     lv_obj_set_style_pad_row(st->list, 3, 0);
 
-    if (CatalogClient::entries().empty() && WiFiManager::connected()) CatalogClient::refreshAsync();
+    // the cached list shows at once; with WiFi it is updated in the background,
+    // so new catalog entries appear without pressing refresh
+    if (WiFiManager::connected() && !CatalogClient::fresh()) CatalogClient::refreshAsync();
     st->timer = lv_timer_create(tick, 300, st);
     tick(st->timer);
     Ui::onDelete(scr, [st]() {
