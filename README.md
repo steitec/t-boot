@@ -3,7 +3,7 @@
 Launcher with an LVGL UI, 2 firmware slots, an online catalog, installation from SD card and data areas per slot.
 Built after `spec.odt`. Works on the T-Deck and T-Deck Plus.
 
-![Dashboard](https://raw.githubusercontent.com/wiki/steitec/t-boot/images/dashboard.png)
+<img src="https://raw.githubusercontent.com/wiki/steitec/t-boot/images/dashboard.png" alt="Dashboard" width="320">
 
 **Documentation with screenshots: [Wiki](https://github.com/steitec/t-boot/wiki)**
 
