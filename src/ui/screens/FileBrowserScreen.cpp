@@ -4,11 +4,11 @@
 #include "Screens.h"
 #include "config.h"
 #include "hardware/Display.h"
+#include "storage/SdCard.h"
 #include "ui/components/Widgets.h"
 
 namespace {
 String cwd = "/";
-bool sdReady = false;
 
 struct Entry {
     String name;
@@ -16,14 +16,6 @@ struct Entry {
     uint32_t size;
 };
 std::vector<Entry> entries;
-
-bool mountSd() {
-    SpiBus::Guard g;
-    if (sdReady && SD.cardType() != CARD_NONE) return true;
-    SD.end();
-    sdReady = SD.begin(PIN_SD_CS, Display::spi(), 10000000);
-    return sdReady;
-}
 
 String join(const String& dir, const String& name) { return dir.endsWith("/") ? dir + name : dir + "/" + name; }
 
@@ -73,7 +65,7 @@ void entryCb(lv_event_t* e) {
 }
 
 void retryCb(lv_event_t*) {
-    sdReady = false;
+    SdCard::invalidate();
     UIManager::show(ScreenId::FileBrowser);
 }
 }  // namespace
@@ -83,7 +75,7 @@ lv_obj_t* create() {
     lv_obj_t* scr = Ui::makeScreen();
     lv_obj_t* hdr = Ui::header(scr, "SD Card");
 
-    if (!mountSd()) {
+    if (!SdCard::mount()) {
         lv_obj_t* l = lv_label_create(scr);
         lv_label_set_text(l, LV_SYMBOL_WARNING " No SD card found.");
         lv_obj_t* b = Ui::button(scr, LV_SYMBOL_REFRESH " Retry", retryCb);
