@@ -1,0 +1,21 @@
+# Changelog
+
+T-Boot uses [semantic versioning](https://semver.org/). Releases are git tags `vMAJOR.MINOR.PATCH`; the build takes
+the version from `git describe` (see `scripts/tboot_version.py`), so builds between releases show e.g.
+`0.1.0-3-gabc1234`.
+
+## 0.1.0 – 2026-12-04
+
+First public version.
+
+- Launcher with LVGL UI for the LilyGO T-Deck and T-Deck Plus: dashboard, catalog, SD card browser, slot manager,
+  settings, auto-boot.
+- Two firmware slots of 5 MB; installs plain and merged images from the online catalog (sha256 checked) or SD card.
+- Own second-stage bootloader: power-on always starts T-Boot, soft restarts stay in the running firmware.
+- Online catalog in [steitec/t-boot-catalog](https://github.com/steitec/t-boot-catalog) with Meshtastic, MeshCore,
+  Saitama, CAIRN, RNode and Bruce; `scripts/catalog_add.py` maintains it.
+- Per-slot backups of the `spiffs` partition on the SD card, so unmodified firmwares like Meshtastic keep their data.
+- Slots installed outside the catalog are recognised by sha256 and shown with the catalog's name and version.
+- Own colour theme (dark and light) with flat, muted accents.
+- Serial console with screenshots (`scripts/screenshot.py`).
+- Version shown on the boot screen and under Settings → About.

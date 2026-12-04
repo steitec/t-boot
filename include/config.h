@@ -4,7 +4,7 @@
 // ---------------------------------------------------------------------------
 
 #define TBOOT_NAME    "T-Boot"
-#define TBOOT_VERSION "0.1.0"
+#include "tboot_version.h"  // TBOOT_VERSION, generated from git tags by scripts/tboot_version.py
 
 // --- LilyGO T-Deck pinout ----------------------------------------------------
 #define PIN_POWER_ON      10   // must be HIGH to power peripherals (keyboard, LoRa, ...)

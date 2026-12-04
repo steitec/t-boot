@@ -36,6 +36,8 @@ void run(const String& cmd) {
     } else if (cmd == "dialog") {
         Dialogs::choice("Delete slot 1?", "Firmware only, or firmware and its private data?",
                         {"App", "App+Data", "Cancel"}, nullptr);
+    } else if (cmd == "splash") {
+        UIManager::showSplash();
     } else if (cmd == "refresh") {
         CatalogClient::refreshAsync();
     } else if (cmd == "theme") {

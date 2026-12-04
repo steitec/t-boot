@@ -48,6 +48,11 @@ void showSplash() {
     lv_obj_set_style_text_font(title, &lv_font_montserrat_28, 0);
     lv_obj_set_style_text_color(title, Theme::c().teal, 0);
     lv_obj_align(title, LV_ALIGN_CENTER, 0, -14);
+    lv_obj_t* ver = lv_label_create(scr);
+    lv_label_set_text(ver, "v" TBOOT_VERSION);
+    lv_obj_set_style_text_font(ver, &lv_font_montserrat_12, 0);
+    lv_obj_set_style_text_color(ver, Theme::c().muted, 0);
+    lv_obj_align(ver, LV_ALIGN_BOTTOM_MID, 0, -8);
     splashSub = lv_label_create(scr);
     lv_obj_t* sub = splashSub;
     lv_label_set_text(sub, "Hold a key to stay in the launcher");

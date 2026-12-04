@@ -23,6 +23,21 @@ Needs PlatformIO (espressif32 6.9.0, Arduino core 2.0.17). Libraries: LVGL 9.2, 
 - Instead of `boot_app0.bin` (which would land at `0xE000` in the middle of `nvs` and select `ota_0` as boot slot),
   a blank otadata is written to `0xF000` so that the bootloader starts the launcher.
 
+## Versioning
+
+[Semantic versioning](https://semver.org/) with git tags `vMAJOR.MINOR.PATCH`; changes are listed in
+`CHANGELOG.md`. `scripts/tboot_version.py` takes the version from `git describe` at build time: a tagged commit
+builds as `0.1.0`, later commits as `0.1.0-3-gabc1234` (plus `-dirty` with uncommitted changes). T-Boot shows it on
+the boot screen and under Settings → About.
+
+Making a release:
+
+```bash
+# update CHANGELOG.md, commit, then
+git tag -a v0.2.0 -m "T-Boot 0.2.0"
+git push origin v0.2.0 && git push nas v0.2.0
+```
+
 ## Partitions (16 MB)
 
 | Partition | Offset | Size | Contents |
