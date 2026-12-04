@@ -1,123 +1,126 @@
-# T-Boot – Mini-OS für das LilyGO T-Deck
+# T-Boot – a mini OS for the LilyGO T-Deck
 
-Launcher mit LVGL-Oberfläche, 2 Firmware-Slots, Online-Katalog, SD-Installation
-und Datenbereichen pro Slot. Umgesetzt nach `spec.odt`.
+Launcher with an LVGL UI, 2 firmware slots, an online catalog, installation from SD card and data areas per slot.
+Built after `spec.odt`. Works on the T-Deck and T-Deck Plus.
 
-## Bauen & Flashen
+![Dashboard](https://raw.githubusercontent.com/wiki/steitec/t-boot/images/dashboard.png)
+
+**Documentation with screenshots: [Wiki](https://github.com/steitec/t-boot/wiki)**
+
+## Build & flash
 
 ```bash
-pio run                 # bauen
-pio run -t upload       # Bootloader + Partitionstabelle + leeres otadata + Launcher flashen
+pio run                 # build
+pio run -t upload       # flash bootloader + partition table + blank otadata + launcher
 pio device monitor
 ```
 
-Benötigt PlatformIO (espressif32 6.9.0, Arduino-Core 2.0.17). Bibliotheken:
-LVGL 9.2, TFT_eSPI, ArduinoJson 7.
+Needs PlatformIO (espressif32 6.9.0, Arduino core 2.0.17). Libraries: LVGL 9.2, TFT_eSPI, ArduinoJson 7.
 
-`scripts/tboot_flash.py` passt den Upload an die Partitionstabelle an:
-- Launcher wird nach `0x20000` (factory) geflasht.
-- Statt des Arduino-Bootloaders wird der T-Boot-Bootloader (`bootloader/prebuilt/`) nach `0x0` geschrieben.
-- Statt `boot_app0.bin` (läge bei `0xE000` mitten in `nvs` und würde `ota_0` als Boot-Slot setzen)
-  wird ein leeres otadata nach `0xF000` geschrieben, damit der Bootloader den Launcher startet.
+`scripts/tboot_flash.py` adapts the upload to the partition table:
+- The launcher is flashed to `0x20000` (factory).
+- Instead of the Arduino bootloader, the T-Boot bootloader (`bootloader/prebuilt/`) is written to `0x0`.
+- Instead of `boot_app0.bin` (which would land at `0xE000` in the middle of `nvs` and select `ota_0` as boot slot),
+  a blank otadata is written to `0xF000` so that the bootloader starts the launcher.
 
-## Partitionen (16 MB)
+## Partitions (16 MB)
 
-| Partition | Offset | Größe | Inhalt |
+| Partition | Offset | Size | Contents |
 |---|---|---|---|
-| nvs | 0x9000 | 24 KB | System-NVS (WLAN, Settings, Slot-Metadaten) |
-| otadata | 0xF000 | 8 KB | Boot-Zeiger |
-| factory | 0x20000 | 1.5 MB | T-Boot (aktuell ~85 % belegt) |
-| ota_0/1 | 0x1A0000 / 0x6A0000 | je 5 MB | Firmware-Slots 1–2 |
-| spiffs | 0xBA0000 | 1 MB | LittleFS der gestarteten Firmware (z. B. Meshtastic), siehe unten |
+| nvs | 0x9000 | 24 KB | system NVS (WiFi, settings, slot metadata) |
+| otadata | 0xF000 | 8 KB | boot pointer |
+| factory | 0x20000 | 1.5 MB | T-Boot (currently ~87 % used) |
+| ota_0/1 | 0x1A0000 / 0x6A0000 | 5 MB each | firmware slots 1–2 |
+| spiffs | 0xBA0000 | 1 MB | LittleFS of the running firmware (e.g. Meshtastic), see below |
 | storage | 0xCA0000 | ~3.4 MB | LittleFS: `/system`, `/slot0..1`, `/shared` |
 
-Die Partitionstabelle wurde am 2026-12-04 von 3 Slots à 3.5 MB auf 2 Slots à 5 MB umgestellt. Wer von der
-alten Tabelle kommt: `pio run -t upload` schreibt die neue Tabelle; installierte Slots und `storage` sind danach
-weg (T-Boot formatiert `storage` beim ersten Start).
+On 2026-12-04 the partition table changed from 3 slots of 3.5 MB to 2 slots of 5 MB. Coming from the old table:
+`pio run -t upload` writes the new one; installed slots and `storage` are gone afterwards (T-Boot formats `storage`
+on its first start).
 
-Subtyp von `storage` ist `spiffs` (so erwartet es der LittleFS-Treiber von Arduino); Label ist `storage`.
+The subtype of `storage` is `spiffs` (as the Arduino LittleFS driver expects); its label is `storage`.
 
-## Projektstruktur
+## Project layout
 
 ```
-src/app/        App (Ablauf), BootManager (Slots + Boot-Zeiger), Settings
-src/ui/         UIManager, components/ (Statusleiste, Dialoge), screens/
-src/net/        WiFiManager, CatalogClient (JSON-Katalog + Cache)
-src/storage/    LittleFSManager, SlotStorage (Isolation)
-src/installer/  FirmwareInstaller (SD/HTTP(S) -> esp_ota_* in Slot)
-src/hardware/   Display (ST7789 + LVGL), Input (Touch GT911, Tastatur, Trackball), Power
-lib/TBootApi/   Header für Firmwares, die mit T-Boot zusammenarbeiten
-bootloader/     eigener Bootloader (ESP-IDF 4.4.7) + fertiges Image in prebuilt/
-examples/slot-test/  kleine Test-Firmware für die Slots (nutzt TBootApi)
-include/        config.h (Pins, URLs, Tunables), lv_conf.h
+src/app/        App (flow), BootManager (slots + boot pointer), Settings
+src/ui/         UIManager, Theme (colours), DebugConsole, components/ (status bar, dialogs), screens/
+src/net/        WiFiManager, CatalogClient (JSON catalog + cache)
+src/storage/    LittleFSManager, SlotStorage (isolation), SpiffsVault (spiffs backups)
+src/installer/  FirmwareInstaller (SD/HTTP(S) -> esp_ota_* into a slot)
+src/hardware/   Display (ST7789 + LVGL), Input (GT911 touch, keyboard, trackball), Power
+lib/TBootApi/   header for firmwares that cooperate with T-Boot
+lib/SpiffsVaultPlan/  decision logic of the spiffs backups (host tests: pio test -e native)
+bootloader/     own bootloader (ESP-IDF 4.4.7) + ready image in prebuilt/
+examples/slot-test/  small test firmware for the slots (uses TBootApi)
+include/        config.h (pins, URLs, tunables), lv_conf.h
+scripts/        flash adjustments, catalog_add.py, screenshot.py
 ```
 
-## Bedienung
+## Usage
 
-- **Dashboard:** 2 Slot-Kacheln. Tippen/Trackball-Klick startet, langes Drücken öffnet das Menü
-  (Start, Update, Delete, Info). Unten: Catalog, SD, Slots, Settings.
-- **Catalog:** Suche + Kategorie-Filter, Detailseite mit Changelog und „Slot 1/2“.
-- **SD:** `.bin`-Dateien auswählen → Slot wählen → installieren.
-- **Slots:** Belegung (Flash + Datenordner), Start/Ersetzen/Löschen/Daten löschen.
-- **Settings:** WLAN (Scan + Passwort über die Tastatur), Auto-Boot + Timeout, Dark/Light, Storage formatieren.
-- Trackball hoch/links = vorheriges, runter/rechts = nächstes Element, Klick = Enter.
+- **Dashboard:** 2 slot tiles. Tap/trackball click starts, long press opens the menu (Start, Update, Delete, Info).
+  At the bottom: Catalog, SD, Slots, Settings.
+- **Catalog:** search + category filter, detail page with changelog and "Slot 1/2".
+- **SD:** pick a `.bin` file → pick a slot → install.
+- **Slots:** usage (flash + data folder), start/replace/delete/clear data.
+- **Settings:** WiFi (scan + password via the keyboard), auto-boot + delay, dark/light, format storage.
+- Trackball up/left = previous, down/right = next element, click = Enter.
 
-Der Installer nimmt reine App-Images und „merged“-Images (Bootloader + Partitionstabelle + App ab `0x10000`)
-an; bei letzteren wird nur die App geschrieben. Enthält der Katalog einen `sha256`, wird die Datei damit geprüft
-und bei Abweichung verworfen. TLS-Zertifikate werden **nicht** geprüft, die Integrität hängt also am `sha256`.
+The installer accepts plain app images and merged images (bootloader + partition table + app at `0x10000`); for the
+latter only the app is written. If the catalog has a `sha256`, the file is checked against it and discarded on
+mismatch. TLS certificates are **not** verified, so integrity relies on the `sha256`.
 
-Slots, die nicht aus dem Katalog installiert wurden (SD-Karte, esptool), zeigen trotzdem Name und Version aus dem
-Katalog, wenn ihr Image per sha256 zu einem Eintrag passt. T-Boot prüft das beim Start, nach jedem Katalog-Abruf
-und nach einer Installation; bei Images ohne Treffer nur einmal pro Image (bis zum nächsten Katalog-Abruf).
+Slots installed outside the catalog (SD card, esptool) still show name and version from the catalog when their image
+matches an entry by sha256. T-Boot checks this at startup, after every catalog download and after an install; images
+without a match are checked only once per image (until the next catalog download).
 
-Katalogformat: `docs/catalog.example.json`. Die URL steht in `include/config.h` (`CATALOG_URL`).
+Catalog format: `docs/catalog.example.json`. The URL is in `include/config.h` (`CATALOG_URL`).
 
-### Online-Katalog
+### Online catalog
 
-Der Katalog liegt im öffentlichen Repo https://github.com/steitec/t-boot-catalog (dieses Repo bleibt privat):
-`catalog.json` auf `main`, die Images als Release-Assets, ein Release pro Firmware-Version. Neue Version
-eintragen (lokaler Klon in `~/t-boot-catalog`, `gh` angemeldet):
+The catalog lives in the public repository https://github.com/steitec/t-boot-catalog: `catalog.json` on `main`, the
+images as release assets, one release per firmware version. Adding a new version (local clone in
+`~/t-boot-catalog`, `gh` logged in):
 
 ```bash
 scripts/catalog_add.py firmware.bin --id meshtastic-mui --name "Meshtastic (MUI)" --category Meshtastic \
     --version 2.8.3 --license GPL-3.0 --source https://github.com/meshtastic/firmware/tree/v2.8.3.65961e2
 ```
 
-Das Skript prüft das Image (erstes Byte `0xE9`), lädt es hoch, schreibt Größe und sha256 in `catalog.json`,
-committet und pusht. Ein Eintrag mit derselben `--id` wird ersetzt. Liegt das Image schon beim Hersteller,
-verlinkt `--url <URL>` es, statt es hochzuladen. Bei GPL-Firmware immer `--source` angeben (Pflicht bei
-Weitergabe der Binaries).
+The script checks the image (first byte `0xE9`), uploads it, writes size and sha256 into `catalog.json`, commits and
+pushes. An entry with the same `--id` is replaced. If the image is already hosted by its project, `--url <URL>` links
+it instead of uploading. For GPL firmware always pass `--source` (required when redistributing the binaries).
 
-## Boot-Ablauf und eigener Bootloader
+## Boot process and own bootloader
 
-T-Boot bringt einen eigenen Second-Stage-Bootloader mit (`bootloader/`, ESP-IDF v4.4.7). Er entscheidet
-nach dem Reset-Grund:
+T-Boot ships its own second-stage bootloader (`bootloader/`, ESP-IDF v4.4.7). It decides by reset reason:
 
-| Ereignis | Start |
+| Event | Starts |
 |---|---|
-| Einschalten, Brownout, USB-Reset (harter Reset) | **T-Boot** |
-| `esp_restart()`, Absturz, Watchdog, Aufwachen aus Deep Sleep (weicher Reset) | Slot laut otadata |
+| power-on, brown-out, USB reset (hard reset) | **T-Boot** |
+| `esp_restart()`, crash, watchdog, wake from deep sleep (soft reset) | slot in otadata |
 
-Damit gilt:
+So:
 
-- Nach dem Einschalten startet immer T-Boot. Mit Auto-Boot (Standard: an) startet nach dem Countdown die
-  zuletzt genutzte Firmware; eine Taste oder Berührung bricht ab und zeigt das Dashboard.
-- T-Boot startet einen Slot, indem es otadata setzt und neu startet.
-- Eine gestartete Firmware übersteht ihre eigenen Neustarts und Abstürze, ohne angepasst zu werden.
-- T-Boot setzt otadata beim eigenen Start zurück, damit ein Neustart aus T-Boot wieder in T-Boot landet.
-- `tbootReturnToLauncher()` (TBootApi) springt aus einer Firmware sofort zurück.
+- After power-on T-Boot always starts. With auto-boot (default: on) the last used firmware starts after the
+  countdown; a key or touch cancels and shows the dashboard.
+- T-Boot starts a slot by setting otadata and restarting.
+- A started firmware survives its own restarts and crashes without being modified.
+- T-Boot resets otadata when it starts, so a restart from T-Boot lands in T-Boot again.
+- `tbootReturnToLauncher()` (TBootApi) jumps from a firmware straight back.
 
-Auf dem T-Deck geprüft (2026-12-03) mit `examples/slot-test`: Einschalten → T-Boot → Countdown → Slot;
-`esp_restart()` und `abort()` in der Firmware → bleibt im Slot; Trackball-Klick → T-Boot.
-Der Einschalter liefert bei angestecktem USB den Reset-Grund `0x15` (USB), nicht `0x01`; beide gelten als hart.
+Tested on the T-Deck (2026-12-03) with `examples/slot-test`: power-on → T-Boot → countdown → slot; `esp_restart()`
+and `abort()` in the firmware → stays in the slot; trackball click → T-Boot. With USB connected the power switch
+reports reset reason `0x15` (USB), not `0x01`; both count as hard.
 
-Einschränkung: Firmwares mit eigenem OTA-Update setzen selbst otadata und schreiben in den nächsten Slot.
-Sie können so eine andere installierte Firmware überschreiben. Updates daher über T-Boot installieren.
+Limitation: firmwares with their own OTA update set otadata themselves and write into the next slot. They can
+overwrite another installed firmware that way. Install updates through T-Boot.
 
-### Bootloader bauen
+### Building the bootloader
 
-Das fertige Image liegt in `bootloader/prebuilt/tboot_bootloader.bin` und wird von `pio run -t upload`
-automatisch an `0x0` geschrieben. Neu bauen nur bei Änderungen an `bootloader/`:
+The ready image is `bootloader/prebuilt/tboot_bootloader.bin`; `pio run -t upload` writes it to `0x0`
+automatically. Rebuild only after changes in `bootloader/`:
 
 ```bash
 git clone --depth 1 -b v4.4.7 https://github.com/espressif/esp-idf.git ~/esp/esp-idf-v4.4.7
@@ -127,85 +130,85 @@ python3 -m venv ~/esp/venv-idf44
 IDF_PATH=~/esp/esp-idf-v4.4.7 TBOOT_PYTHON=~/esp/venv-idf44/bin/python bootloader/build.sh
 ```
 
-Der Compiler kommt aus PlatformIO (`toolchain-xtensa-esp32s3`, esp-2021r2-patch5 – dieselbe Version, die
-IDF 4.4 erwartet).
+The compiler comes from PlatformIO (`toolchain-xtensa-esp32s3`, esp-2021r2-patch5 – the same version IDF 4.4
+expects).
 
 ## Meshtastic
 
-Die offizielle Meshtastic-Firmware läuft unverändert, auch mit der grafischen Oberfläche MUI.
+The official Meshtastic firmware runs unmodified, including the graphical MUI. The easiest way is the online
+catalog. By hand:
 
-1. Von https://github.com/meshtastic/firmware/releases `firmware-esp32s3-<version>.zip` laden.
-2. Daraus `firmware-t-deck-tft-<version>.bin` (MUI) oder `firmware-t-deck-<version>.bin` (Text-UI) auf die
-   SD-Karte kopieren (`.factory.bin` geht auch).
-3. In T-Boot unter **SD** die Datei wählen und in einen Slot installieren.
+1. Download `firmware-esp32s3-<version>.zip` from https://github.com/meshtastic/firmware/releases.
+2. Copy `firmware-t-deck-tft-<version>.bin` (MUI) or `firmware-t-deck-<version>.bin` (text UI) from it to the SD
+   card (`.factory.bin` works too).
+3. In T-Boot open **SD**, pick the file and install it into a slot.
 
-Ohne Kartenleser geht es auch per USB, z. B. für Slot 1:
-`esptool.py --chip esp32s3 write_flash 0x1A0000 firmware-t-deck-tft-<version>.bin` (Slot 2: `0x6A0000`).
-T-Boot zeigt dann den Namen aus dem Image an („workspace“).
+Without a card reader, USB works too, e.g. for slot 1:
+`esptool.py --chip esp32s3 write_flash 0x1A0000 firmware-t-deck-tft-<version>.bin` (slot 2: `0x6A0000`).
 
-### Daten in `spiffs` und Sicherung auf SD
+### Data in `spiffs` and backups on SD
 
-Meshtastic (und viele andere Firmwares) speichert seine Daten im LittleFS der Partition `spiffs`. Davon gibt es
-nur eine, sie gehört immer dem zuletzt gestarteten Slot. T-Boot hält die Daten pro Slot getrennt:
+Meshtastic (and many other firmwares) keeps its data in the LittleFS of the `spiffs` partition. There is only one;
+it always belongs to the slot that ran last. T-Boot keeps the data separate per slot:
 
-- Beim Einschalten sichert T-Boot den Inhalt nach `/tboot/spiffs/slotN.bin` auf der SD-Karte, wenn der Slot seit
-  der letzten Sicherung lief (Hinweis „Saving data of slot N...“, etwa 3,6 s für 1 MB).
-- Beim Start eines anderen Slots spielt T-Boot dessen Sicherung zurück oder leert die Partition.
-- Ohne SD-Karte ist ein Wechsel nur möglich, wenn dabei nichts verloren geht. Sonst kommt
-  „Insert the SD card…“ und der Slot startet nicht. Der zuletzt genutzte Slot startet immer.
-- Den Zustand merkt sich T-Boot in `/system/spiffs_vault` (Partition `storage`), nicht in NVS. Daten, deren Slot
-  sich nicht bestimmen lässt, landen als `orphan.bin` auf der SD-Karte.
-- „Clear data“ eines Slots löscht auch seine Sicherung; „Format storage“ löscht `spiffs` und alle Sicherungen.
+- At power-on T-Boot backs up the contents to `/tboot/spiffs/slotN.bin` on the SD card if the slot ran since the
+  last backup ("Saving data of slot N...", about 3.6 s for 1 MB).
+- When another slot starts, T-Boot restores its backup or empties the partition.
+- Without an SD card a switch is only possible if nothing gets lost. Otherwise "Insert the SD card…" appears and the
+  slot does not start. The last used slot always starts.
+- T-Boot keeps this state in `/system/spiffs_vault` (partition `storage`), not in NVS. Data whose slot cannot be
+  determined ends up as `orphan.bin` on the SD card.
+- "Data" (clear data) of a slot also deletes its backup; "Format storage" erases `spiffs` and all backups.
 
-Einschränkungen:
+Limitations:
 
-- Meshtastics eigenes Update (App, BLE, WLAN) nicht benutzen. Es schaltet auf `ota_1` um und überschreibt Slot 2.
-  Neue Versionen über T-Boot installieren; die Daten bleiben dabei erhalten.
-- Meshtastics Werksreset löscht die ganze NVS, damit auch WLAN-Zugang und Einstellungen von T-Boot.
-- Das LittleFS-Image aus dem Release (`littlefs-t-deck-tft-…bin`) wird nicht eingespielt; MUI läuft ohne.
-- Zurück zu T-Boot: aus- und wieder einschalten.
+- Do not use Meshtastic's own update (app, BLE, WiFi). It switches to `ota_1` and overwrites slot 2. Install new
+  versions through T-Boot; the data is kept.
+- Meshtastic's factory reset erases the whole NVS, including T-Boot's WiFi credentials and settings.
+- The LittleFS image from the release (`littlefs-t-deck-tft-…bin`) is not installed; MUI runs without it.
+- Back to T-Boot: switch off and on.
 
-Auf dem T-Deck geprüft (2026-12-04, Meshtastic 2.8.3 MUI): MUI läuft aus Slot 1, Region und Kanal überstehen
-Neustarts; Sicherung beim Einschalten; Wechsel zu Slot 2 (`examples/slot-test`) und zurück behält die
-Meshtastic-Einstellungen; ohne SD-Karte wird der Wechsel verweigert, Slot 1 startet trotzdem.
-Noch nicht auf Hardware geprüft: Meshtastic-Werksreset, „Clear data“, unterbrochene Sicherung.
+Tested on the T-Deck (2026-12-04, Meshtastic 2.8.3 MUI): MUI runs from slot 1, region and channel survive restarts;
+backup at power-on; switching to slot 2 (`examples/slot-test`) and back keeps the Meshtastic settings; without an SD
+card the switch is refused, slot 1 still starts. Not yet tested on hardware: Meshtastic factory reset, clearing
+data, an interrupted backup.
 
-## Datenisolation
+## Data isolation
 
-- LittleFS-Ordner `/slotN` pro Slot, `/shared` für gemeinsame Daten.
-- NVS-Namespace `nvs_slotN` pro Slot (wird bei „Daten löschen“ mitgelöscht).
-- Vor dem Start schreibt T-Boot den aktiven Slot nach NVS (`tboot/active`) und `/system/active_slot`.
+- LittleFS folder `/slotN` per slot, `/shared` for shared data.
+- NVS namespace `nvs_slotN` per slot (erased with "clear data").
+- Before a start, T-Boot writes the active slot to NVS (`tboot/active`) and `/system/active_slot`.
 
-Das wirkt nur bei Firmwares, die mitspielen (`lib/TBootApi/src/TBootApi.h`: `tbootDataDir()`,
-`tbootNvsNamespace()`). Unveränderte Firmwares nutzen weiter den Standard-NVS und ihr eigenes Dateisystem-Label
-(oft `spiffs`, das es hier nicht gibt). Transparente Isolation ohne Firmware-Anpassung ist – wie im Dokument
-beschrieben – der schwierigste Teil und noch nicht umgesetzt.
+This only works for firmwares that cooperate (`lib/TBootApi/src/TBootApi.h`: `tbootDataDir()`,
+`tbootNvsNamespace()`). Unmodified firmwares keep using the default NVS and their own filesystem; for `spiffs`
+T-Boot backs up and restores the data per slot (see above). Transparent NVS isolation without changes to the
+firmware is – as the spec says – the hardest part and not implemented yet.
 
-## Stand
+## Status
 
-Am 2026-12-03 auf einem T-Deck geprüft: Start bis zum Dashboard, Display-Farben, Touch-Ausrichtung,
-Trackball-Navigation, Formatieren des Speichers beim ersten Start, Bootloader und Auto-Boot (siehe oben),
-Installation von SD-Karte und Start der installierten Firmware.
-Am 2026-12-04 (T-Deck Plus): WLAN-Verbindung, Laden des Online-Katalogs und Installation daraus
-(Bruce 1.17, merged image von einem GitHub-Release mit Redirect, sha256 geprüft) und Start aus Slot 2.
+Tested on a T-Deck on 2026-12-03: start up to the dashboard, display colours, touch alignment, trackball navigation,
+formatting the storage on first start, bootloader and auto-boot (see above), installing from SD card and starting
+the installed firmware. On 2026-12-04 (T-Deck Plus): WiFi connection, loading the online catalog and installing
+from it (Bruce 1.17, merged image from a GitHub release with redirect, sha256 checked) and starting it from slot 2.
 
-Noch nicht auf Hardware geprüft:
+Not yet tested on hardware:
 
-- Uhrzeit per NTP, Akkuanzeige
-- die übrigen Katalog-Einträge (MeshCore, Saitama, RNode, Meshtastic Text-UI)
+- time via NTP, battery level
+- the other catalog entries (MeshCore, Saitama, CAIRN, RNode, Meshtastic text UI)
 
-Hinweis zu TFT_eSPI: Auf dem ESP32-S3 mit Arduino-Core 2.0.x ist `-D USE_FSPI_PORT` nötig, sonst stürzt
-das Gerät beim Display-Start ab (schwarzes Display, Neustartschleife).
+Note on TFT_eSPI: on the ESP32-S3 with Arduino core 2.0.x, `-D USE_FSPI_PORT` is required; otherwise the device
+crashes when the display starts (black screen, boot loop).
 
-Farben: `src/ui/Theme.cpp` (dunkles und helles Schema, flächige Akzente; Slot 1 blau, Slot 2 violett).
-Screenshots per USB (T-Boot muss laufen, z. B. Dashboard): `~/.platformio/penv/bin/python scripts/screenshot.py out.png --show 1`;
-die seriellen Befehle stehen in `src/ui/DebugConsole.h`.
+Colours: `src/ui/Theme.cpp` (dark and light scheme, flat accents; slot 1 blue, slot 2 violet).
+Screenshots over USB (T-Boot must be running, e.g. on the dashboard):
+`~/.platformio/penv/bin/python scripts/screenshot.py out.png --show 1 --scale 2`; the serial commands are listed in
+`src/ui/DebugConsole.h`.
 
-Die UI ist auf Englisch, weil die eingebauten LVGL-Schriften keine Umlaute enthalten
-(für Deutsch: Schrift mit `lv_font_conv` inkl. äöüß erzeugen).
+The UI is in English because the built-in LVGL fonts have no umlauts (for German: generate a font with
+`lv_font_conv` including äöüß).
 
-## Lizenz
+## License
 
-MIT, siehe `LICENSE`. Ausnahmen: `bootloader/bootloader_components/main/bootloader_start.c` beruht auf einem
-ESP-IDF-Beispiel, und `bootloader/prebuilt/tboot_bootloader.bin` enthält ESP-IDF-Code; beides steht unter
-Apache-2.0 (Espressif Systems). Bibliotheken (LVGL, TFT_eSPI, ArduinoJson) lädt PlatformIO mit ihren eigenen Lizenzen.
+MIT, see `LICENSE`. Exceptions: `bootloader/bootloader_components/main/bootloader_start.c` is based on an ESP-IDF
+example, and `bootloader/prebuilt/tboot_bootloader.bin` contains ESP-IDF code; both are Apache-2.0 (Espressif
+Systems). PlatformIO fetches the libraries (LVGL, TFT_eSPI, ArduinoJson) with their own licenses.
