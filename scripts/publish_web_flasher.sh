@@ -17,7 +17,7 @@ else
     git -C "$ROOT" worktree add -q --detach "$WT"
     git -C "$WT" checkout -q --orphan gh-pages
 fi
-git -C "$WT" rm -rq --ignore-unmatch . 
+git -C "$WT" rm -rqf --ignore-unmatch .
 
 gh release download "$TAG" -R "$REPO" -D "$WT" -p "t-boot-$TAG-*.bin" -p SHA256SUMS
 (cd "$WT" && sha256sum -c SHA256SUMS)
