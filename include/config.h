@@ -65,8 +65,8 @@
 #define DEFAULT_AUTOBOOT_S     5
 
 // --- Online catalog ------------------------------------------------------------------
-// JSON format: see docs/catalog.example.json. Replace with your own hosted catalog.
-#define CATALOG_URL  "https://raw.githubusercontent.com/YOUR_USER/t-boot-catalog/main/catalog.json"
+// JSON format: see docs/catalog.example.json. Maintained with scripts/catalog_add.py.
+#define CATALOG_URL  "https://raw.githubusercontent.com/steitec/t-boot-catalog/main/catalog.json"
 
 // --- Time ------------------------------------------------------------------------------
 #define NTP_SERVER   "pool.ntp.org"

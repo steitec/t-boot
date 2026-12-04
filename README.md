@@ -66,7 +66,23 @@ Der Installer nimmt reine App-Images und „merged“-Images (Bootloader + Parti
 an; bei letzteren wird nur die App geschrieben. Enthält der Katalog einen `sha256`, wird die Datei damit geprüft
 und bei Abweichung verworfen. TLS-Zertifikate werden **nicht** geprüft, die Integrität hängt also am `sha256`.
 
-Katalogformat: `docs/catalog.example.json`. Die URL steht in `include/config.h` (`CATALOG_URL`) und ist ein Platzhalter.
+Katalogformat: `docs/catalog.example.json`. Die URL steht in `include/config.h` (`CATALOG_URL`).
+
+### Online-Katalog
+
+Der Katalog liegt im öffentlichen Repo https://github.com/steitec/t-boot-catalog (dieses Repo bleibt privat):
+`catalog.json` auf `main`, die Images als Release-Assets, ein Release pro Firmware-Version. Neue Version
+eintragen (lokaler Klon in `~/t-boot-catalog`, `gh` angemeldet):
+
+```bash
+scripts/catalog_add.py firmware.bin --id meshtastic-mui --name "Meshtastic (MUI)" --category Meshtastic \
+    --version 2.8.3 --license GPL-3.0 --source https://github.com/meshtastic/firmware/tree/v2.8.3.65961e2
+```
+
+Das Skript prüft das Image (erstes Byte `0xE9`), lädt es hoch, schreibt Größe und sha256 in `catalog.json`,
+committet und pusht. Ein Eintrag mit derselben `--id` wird ersetzt. Liegt das Image schon beim Hersteller,
+verlinkt `--url <URL>` es, statt es hochzuladen. Bei GPL-Firmware immer `--source` angeben (Pflicht bei
+Weitergabe der Binaries).
 
 ## Boot-Ablauf und eigener Bootloader
 
