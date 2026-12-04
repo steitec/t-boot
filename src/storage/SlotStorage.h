@@ -5,7 +5,7 @@
 //
 //  LittleFS layout (partition "storage"):
 //     /system/          launcher-private (catalog cache, active_slot marker)
-//     /slot0 .. /slot2  private data folder of each firmware slot
+//     /slot0 .. /slot1  private data folder of each firmware slot
 //     /shared/          data shared between all firmwares
 //
 // Before a slot is started, the launcher records the active slot both in

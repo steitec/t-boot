@@ -51,7 +51,7 @@
 #define BAT_MV_FULL       4150
 
 // --- Slots / storage -------------------------------------------------------------
-#define SLOT_COUNT        3
+#define SLOT_COUNT        2
 #define STORAGE_LABEL     "storage"
 #define STORAGE_MOUNT     "/fs"
 #define SYSTEM_DIR        "/system"

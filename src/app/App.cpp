@@ -1,5 +1,6 @@
 #include "App.h"
 #include <Arduino.h>
+#include <LittleFS.h>
 #include <esp_ota_ops.h>
 #include "BootManager.h"
 #include "Settings.h"
@@ -31,6 +32,9 @@ void setup() {
 
     if (!LittleFSManager::begin()) Serial.println("[tboot] LittleFS mount failed");
     SlotStorage::ensureLayout();
+    // Migration from the 3-slot layout: drop metadata and data folder of the former slot 3.
+    BootManager::clearMeta(2);
+    if (LittleFSManager::mounted() && LittleFS.exists("/slot2")) LittleFSManager::removeRecursive("/slot2");
 
     // The launcher is running, so no slot is active right now.
     SlotStorage::markActive(-1);

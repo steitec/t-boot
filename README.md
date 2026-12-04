@@ -1,6 +1,6 @@
 # T-Boot – Mini-OS für das LilyGO T-Deck
 
-Launcher mit LVGL-Oberfläche, 3 Firmware-Slots, Online-Katalog, SD-Installation
+Launcher mit LVGL-Oberfläche, 2 Firmware-Slots, Online-Katalog, SD-Installation
 und Datenbereichen pro Slot. Umgesetzt nach `spec.odt`.
 
 ## Bauen & Flashen
@@ -27,8 +27,13 @@ LVGL 9.2, TFT_eSPI, ArduinoJson 7.
 | nvs | 0x9000 | 24 KB | System-NVS (WLAN, Settings, Slot-Metadaten) |
 | otadata | 0xF000 | 8 KB | Boot-Zeiger |
 | factory | 0x20000 | 1.5 MB | T-Boot (aktuell ~85 % belegt) |
-| ota_0/1/2 | 0x1A0000 / 0x520000 / 0x8A0000 | je 3.5 MB | Firmware-Slots 1–3 |
-| storage | 0xC20000 | ~3.9 MB | LittleFS: `/system`, `/slot0..2`, `/shared` |
+| ota_0/1 | 0x1A0000 / 0x6A0000 | je 5 MB | Firmware-Slots 1–2 |
+| spiffs | 0xBA0000 | 1 MB | LittleFS der gestarteten Firmware (z. B. Meshtastic), siehe unten |
+| storage | 0xCA0000 | ~3.4 MB | LittleFS: `/system`, `/slot0..1`, `/shared` |
+
+Die Partitionstabelle wurde am 2026-12-04 von 3 Slots à 3.5 MB auf 2 Slots à 5 MB umgestellt. Wer von der
+alten Tabelle kommt: `pio run -t upload` schreibt die neue Tabelle; installierte Slots und `storage` sind danach
+weg (T-Boot formatiert `storage` beim ersten Start).
 
 Subtyp von `storage` ist `spiffs` (so erwartet es der LittleFS-Treiber von Arduino); Label ist `storage`.
 
@@ -49,9 +54,9 @@ include/        config.h (Pins, URLs, Tunables), lv_conf.h
 
 ## Bedienung
 
-- **Dashboard:** 3 Slot-Kacheln. Tippen/Trackball-Klick startet, langes Drücken öffnet das Menü
+- **Dashboard:** 2 Slot-Kacheln. Tippen/Trackball-Klick startet, langes Drücken öffnet das Menü
   (Start, Update, Delete, Info). Unten: Catalog, SD, Slots, Settings.
-- **Catalog:** Suche + Kategorie-Filter, Detailseite mit Changelog und „Slot 1/2/3“.
+- **Catalog:** Suche + Kategorie-Filter, Detailseite mit Changelog und „Slot 1/2“.
 - **SD:** `.bin`-Dateien auswählen → Slot wählen → installieren.
 - **Slots:** Belegung (Flash + Datenordner), Start/Ersetzen/Löschen/Daten löschen.
 - **Settings:** WLAN (Scan + Passwort über die Tastatur), Auto-Boot + Timeout, Dark/Light, Storage formatieren.
@@ -104,6 +109,17 @@ IDF_PATH=~/esp/esp-idf-v4.4.7 TBOOT_PYTHON=~/esp/venv-idf44/bin/python bootloade
 
 Der Compiler kommt aus PlatformIO (`toolchain-xtensa-esp32s3`, esp-2021r2-patch5 – dieselbe Version, die
 IDF 4.4 erwartet).
+
+## Meshtastic
+
+Die offizielle Meshtastic-Firmware läuft unverändert, auch mit der grafischen Oberfläche MUI.
+
+1. Von https://github.com/meshtastic/firmware/releases `firmware-esp32s3-<version>.zip` laden.
+2. Daraus `firmware-t-deck-tft-<version>.bin` (MUI) oder `firmware-t-deck-<version>.bin` (Text-UI) auf die
+   SD-Karte kopieren (`.factory.bin` geht auch).
+3. In T-Boot unter **SD** die Datei wählen und in einen Slot installieren.
+
+Meshtastic speichert seine Konfiguration im LittleFS der Partition `spiffs`.
 
 ## Datenisolation
 
