@@ -1,0 +1,7 @@
+{
+  "name": "SpiffsVaultPlan",
+  "version": "1.0.0",
+  "description": "Decides how the shared spiffs partition is saved/restored when switching slots (no Arduino dependency)",
+  "frameworks": "*",
+  "platforms": "*"
+}
