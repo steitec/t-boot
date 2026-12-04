@@ -2,6 +2,6 @@
 
 // SD card on the shared SPI bus. Callers of SD.* hold SpiBus::Guard themselves.
 namespace SdCard {
-bool mount();       // mounts on first use, re-mounts if the card was swapped
+bool mount();       // (re-)mounts the card; false if none is inserted
 void invalidate();  // forget the mount, next mount() starts over
 }

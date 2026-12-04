@@ -94,19 +94,53 @@ void roundtrip_serialize() {
 }
 
 void adopt_existing_data_for_last_slot() {
-    State s = adopt(0, false);
+    State s = adopt(0, kNone, 2, true, 0);
     TEST_ASSERT_TRUE(s.known);
     TEST_ASSERT_EQUAL(0, s.owner);
     TEST_ASSERT_TRUE(dirty(s));  // gets saved at the next start
 }
 
 void adopt_blank_partition_owns_nothing() {
-    State s = adopt(0, true);
+    State s = adopt(0, kNone, 2, false, 0);
     TEST_ASSERT_TRUE(s.known);
     TEST_ASSERT_EQUAL(kNone, s.owner);
 }
 
-void adopt_without_last_slot_owns_nothing() { TEST_ASSERT_EQUAL(kNone, adopt(kNone, false).owner); }
+void adopt_falls_back_to_active_slot() {
+    State s = adopt(kNone, 1, 2, true, 0);
+    TEST_ASSERT_EQUAL(1, s.owner);
+    TEST_ASSERT_TRUE(dirty(s));
+}
+
+void adopt_ignores_out_of_range_slot() { TEST_ASSERT_EQUAL(kOrphan, adopt(2, kNone, 2, true, 0).owner); }
+
+void adopt_unknown_owner_keeps_data_as_orphan() {
+    State s = adopt(kNone, kNone, 2, true, 0);
+    TEST_ASSERT_EQUAL(kOrphan, s.owner);
+    TEST_ASSERT_TRUE(needsBootBackup(s));
+    expectPlan(planLaunch(s, 0, false), true, false, false, false);
+    expectPlan(planLaunch(s, 0, true), false, true, false, true);
+}
+
+void orphan_after_backup_not_dirty() {
+    State s = afterBackup(adopt(kNone, kNone, 2, true, 0b01));
+    TEST_ASSERT_FALSE(dirty(s));
+    TEST_ASSERT_EQUAL(kOrphan, s.owner);
+    TEST_ASSERT_EQUAL_UINT8(0b01, s.backupMask);
+}
+
+void adopt_takes_mask_from_sd() {
+    State s = adopt(0, kNone, 2, true, 0b10);
+    TEST_ASSERT_EQUAL_UINT8(0b10, s.backupMask);
+    expectPlan(planLaunch(s, 1, true), false, true, true, false);
+}
+
+void partition_unowned_before_destructive_step() {
+    State s = beforeDestructive(st(0, -1, 0b01));
+    TEST_ASSERT_EQUAL(kNone, s.owner);
+    TEST_ASSERT_EQUAL(kNone, s.lastLaunched);
+    TEST_ASSERT_EQUAL_UINT8(0b01, s.backupMask);
+}
 
 int main() {
     UNITY_BEGIN();
@@ -126,6 +160,11 @@ int main() {
     RUN_TEST(roundtrip_serialize);
     RUN_TEST(adopt_existing_data_for_last_slot);
     RUN_TEST(adopt_blank_partition_owns_nothing);
-    RUN_TEST(adopt_without_last_slot_owns_nothing);
+    RUN_TEST(adopt_falls_back_to_active_slot);
+    RUN_TEST(adopt_ignores_out_of_range_slot);
+    RUN_TEST(adopt_unknown_owner_keeps_data_as_orphan);
+    RUN_TEST(orphan_after_backup_not_dirty);
+    RUN_TEST(adopt_takes_mask_from_sd);
+    RUN_TEST(partition_unowned_before_destructive_step);
     return UNITY_END();
 }

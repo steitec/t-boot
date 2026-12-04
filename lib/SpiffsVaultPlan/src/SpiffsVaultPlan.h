@@ -10,10 +10,11 @@
 
 namespace vault {
 constexpr int kNone = -1;
+constexpr int kOrphan = -2;  // data of an unknown slot, saved as orphan.bin
 
 struct State {
     bool known = false;        // false: state file not readable (storage not mounted)
-    int owner = kNone;         // slot whose data is in the spiffs partition
+    int owner = kNone;         // slot whose data is in the spiffs partition, or kOrphan
     int lastLaunched = kNone;  // slot launched since the last successful backup, else kNone
     uint8_t backupMask = 0;    // bit n: /tboot/spiffs/slot<n>.bin exists and is valid
 };
@@ -31,9 +32,15 @@ struct LaunchPlan {
 
 LaunchPlan planLaunch(const State& s, int target, bool sdPresent);
 
-// Initial state when no state file exists yet: data already in the partition
-// (not blank) is credited to the slot that ran last, so it is not erased.
-State adopt(int lastSlot, bool partitionBlank);
+// Initial state when no state file exists. Data already in the partition is
+// credited to the slot that ran last (lastSlot, else activeSlot; each only if
+// within [0, slotCount)), otherwise kept as orphan. sdBackups: bit n set if a
+// valid backup of slot n was found on the SD card.
+State adopt(int lastSlot, int activeSlot, int slotCount, bool partitionHasData, uint8_t sdBackups);
+
+// Before the partition is erased or rewritten: it belongs to nobody until the
+// switch has finished, so an interrupted switch never looks like valid data.
+State beforeDestructive(State s);
 
 // State after a successful action.
 State afterBackup(State s);

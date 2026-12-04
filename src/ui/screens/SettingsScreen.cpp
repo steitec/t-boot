@@ -78,7 +78,7 @@ void themeCb(lv_event_t* e) {
     UIManager::show(ScreenId::Settings);
 }
 void formatCb(lv_event_t*) {
-    Dialogs::choice("Format storage?", "Deletes ALL data of all slots, shared files, the catalog cache and the spiffs partition.",
+    Dialogs::choice("Format storage?", "Deletes ALL data of all slots, shared files, the catalog cache, the spiffs partition and its backups on the SD card.",
                     {"Format", "Cancel"}, [](int i) {
                         if (i != 0) return;
                         bool ok = LittleFSManager::format();

@@ -6,7 +6,7 @@ namespace {
 bool hasBackup(const State& s, int slot) { return slot >= 0 && slot < 8 && (s.backupMask & (1u << slot)); }
 }  // namespace
 
-bool dirty(const State& s) { return s.known && s.owner >= 0 && s.lastLaunched == s.owner; }
+bool dirty(const State& s) { return s.known && s.owner != kNone && s.lastLaunched == s.owner; }
 
 bool needsBootBackup(const State& s) { return dirty(s); }
 
@@ -23,13 +23,20 @@ LaunchPlan planLaunch(const State& s, int target, bool sdPresent) {
     return p;
 }
 
-State adopt(int lastSlot, bool partitionBlank) {
+State adopt(int lastSlot, int activeSlot, int slotCount, bool partitionHasData, uint8_t sdBackups) {
     State s;
     s.known = true;
-    if (lastSlot >= 0 && !partitionBlank) {
-        s.owner = lastSlot;
-        s.lastLaunched = lastSlot;
-    }
+    s.backupMask = sdBackups;
+    if (!partitionHasData) return s;
+    auto valid = [slotCount](int slot) { return slot >= 0 && slot < slotCount; };
+    s.owner = valid(lastSlot) ? lastSlot : valid(activeSlot) ? activeSlot : kOrphan;
+    s.lastLaunched = s.owner;  // unsaved: back it up before anything else
+    return s;
+}
+
+State beforeDestructive(State s) {
+    s.owner = kNone;
+    s.lastLaunched = kNone;
     return s;
 }
 
