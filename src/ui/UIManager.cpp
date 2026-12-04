@@ -7,6 +7,7 @@
 #include "hardware/Display.h"
 #include "hardware/Input.h"
 #include "screens/Screens.h"
+#include "Theme.h"
 
 namespace {
 lv_obj_t* splashSub = nullptr;  // hint line of the splash, valid until the first show()
@@ -29,10 +30,7 @@ void begin() {
 }
 
 void applyTheme() {
-    lv_display_t* d = Display::lvDisplay();
-    lv_theme_t* th = lv_theme_default_init(d, lv_palette_main(LV_PALETTE_TEAL), lv_palette_main(LV_PALETTE_AMBER),
-                                           Settings::darkTheme, &lv_font_montserrat_14);
-    lv_display_set_theme(d, th);
+    Theme::apply();
     StatusBar::refreshStyle();
 }
 
@@ -48,10 +46,12 @@ void showSplash() {
     lv_obj_t* title = lv_label_create(scr);
     lv_label_set_text(title, TBOOT_NAME);
     lv_obj_set_style_text_font(title, &lv_font_montserrat_28, 0);
+    lv_obj_set_style_text_color(title, Theme::c().teal, 0);
     lv_obj_align(title, LV_ALIGN_CENTER, 0, -14);
     splashSub = lv_label_create(scr);
     lv_obj_t* sub = splashSub;
     lv_label_set_text(sub, "Hold a key to stay in the launcher");
+    lv_obj_set_style_text_color(sub, Theme::c().muted, 0);
     lv_obj_align(sub, LV_ALIGN_CENTER, 0, 22);
     lv_screen_load(scr);
     lv_timer_handler();

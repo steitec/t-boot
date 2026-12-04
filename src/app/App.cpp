@@ -13,6 +13,7 @@
 #include "storage/LittleFSManager.h"
 #include "storage/SlotStorage.h"
 #include "storage/SpiffsVault.h"
+#include "ui/DebugConsole.h"
 #include "ui/UIManager.h"
 
 namespace App {
@@ -68,6 +69,7 @@ void setup() {
 void loop() {
     lv_timer_handler();
     WiFiManager::loop();
+    DebugConsole::poll();
     delay(5);
 }
 }  // namespace App

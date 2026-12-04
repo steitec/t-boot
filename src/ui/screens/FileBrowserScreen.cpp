@@ -5,6 +5,7 @@
 #include "config.h"
 #include "hardware/Display.h"
 #include "storage/SdCard.h"
+#include "ui/Theme.h"
 #include "ui/components/Widgets.h"
 
 namespace {
@@ -73,7 +74,7 @@ void retryCb(lv_event_t*) {
 namespace FileBrowserScreen {
 lv_obj_t* create() {
     lv_obj_t* scr = Ui::makeScreen();
-    lv_obj_t* hdr = Ui::header(scr, "SD Card");
+    lv_obj_t* hdr = Ui::header(scr, "SD Card", ScreenId::Dashboard, Theme::c().amber);
 
     if (!SdCard::mount()) {
         lv_obj_t* l = lv_label_create(scr);
@@ -88,6 +89,7 @@ lv_obj_t* create() {
     lv_label_set_long_mode(path, LV_LABEL_LONG_DOT);
     lv_obj_set_flex_grow(path, 1);
     lv_obj_set_style_text_font(path, &lv_font_montserrat_12, 0);
+    lv_obj_set_style_text_color(path, Theme::c().muted, 0);
     lv_label_set_text(path, cwd.c_str());
 
     lv_obj_t* list = lv_list_create(scr);

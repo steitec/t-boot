@@ -4,11 +4,13 @@
 #include "config.h"
 #include "hardware/Power.h"
 #include "net/WiFiManager.h"
+#include "ui/Theme.h"
 
 namespace {
 lv_obj_t* bar = nullptr;
 lv_obj_t* lblTime = nullptr;
 lv_obj_t* lblRight = nullptr;
+lv_obj_t* lblTitle = nullptr;
 
 void timerCb(lv_timer_t*) { StatusBar::update(); }
 }  // namespace
@@ -28,9 +30,9 @@ void create() {
     lblTime = lv_label_create(bar);
     lv_obj_align(lblTime, LV_ALIGN_LEFT_MID, 0, 0);
 
-    lv_obj_t* title = lv_label_create(bar);
-    lv_label_set_text(title, TBOOT_NAME);
-    lv_obj_align(title, LV_ALIGN_CENTER, 0, 0);
+    lblTitle = lv_label_create(bar);
+    lv_label_set_text(lblTitle, TBOOT_NAME);
+    lv_obj_align(lblTitle, LV_ALIGN_CENTER, 0, 0);
 
     lblRight = lv_label_create(bar);
     lv_obj_align(lblRight, LV_ALIGN_RIGHT_MID, 0, 0);
@@ -42,9 +44,14 @@ void create() {
 
 void refreshStyle() {
     if (!bar) return;
-    lv_obj_set_style_bg_color(bar, Settings::darkTheme ? lv_color_hex(0x101418) : lv_color_hex(0xDDE3E8), 0);
+    const Theme::Palette& p = Theme::c();
+    lv_obj_set_style_bg_color(bar, p.bar, 0);
     lv_obj_set_style_bg_opa(bar, LV_OPA_COVER, 0);
-    lv_obj_set_style_text_color(bar, Settings::darkTheme ? lv_color_hex(0xE0E0E0) : lv_color_hex(0x202020), 0);
+    lv_obj_set_style_text_color(bar, p.muted, 0);
+    lv_obj_set_style_border_color(bar, p.line, 0);
+    lv_obj_set_style_border_width(bar, 1, 0);
+    lv_obj_set_style_border_side(bar, LV_BORDER_SIDE_BOTTOM, 0);
+    lv_obj_set_style_text_color(lblTitle, p.teal, 0);
 }
 
 void update() {

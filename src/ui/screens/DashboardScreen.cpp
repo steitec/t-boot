@@ -4,6 +4,7 @@
 #include "config.h"
 #include "net/CatalogClient.h"
 #include "storage/SlotStorage.h"
+#include "ui/Theme.h"
 #include "ui/components/Widgets.h"
 
 namespace {
@@ -70,29 +71,49 @@ void tileLongPressed(lv_event_t* e) { contextMenu(slotOf(e)); }
 
 lv_obj_t* makeTile(lv_obj_t* parent, int slot) {
     SlotInfo s = BootManager::info(slot);
+    const Theme::Palette& p = Theme::c();
+    const lv_color_t accent = Theme::slotColor(slot);
     lv_obj_t* tile = lv_button_create(parent);
-    lv_obj_set_size(tile, 96, 116);
+    lv_obj_set_size(tile, 140, 118);
     lv_obj_set_flex_flow(tile, LV_FLEX_FLOW_COLUMN);
     lv_obj_set_flex_align(tile, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-    lv_obj_set_style_pad_all(tile, 4, 0);
-    lv_obj_set_style_pad_row(tile, 3, 0);
-    if (!s.valid) lv_obj_set_style_bg_opa(tile, LV_OPA_30, 0);
+    lv_obj_set_style_pad_all(tile, 6, 0);
+    lv_obj_set_style_pad_row(tile, 4, 0);
+    lv_obj_set_style_radius(tile, 12, 0);
+    lv_obj_set_style_bg_color(tile, p.surface, 0);
+    lv_obj_set_style_bg_color(tile, p.raised, LV_STATE_PRESSED);
+    lv_obj_set_style_border_side(tile, LV_BORDER_SIDE_TOP, 0);
+    lv_obj_set_style_border_width(tile, 4, 0);
+    lv_obj_set_style_border_color(tile, s.valid ? accent : p.line, 0);
+    Theme::focusColor(tile, accent);
 
-    lv_obj_t* icon = lv_label_create(tile);
+    // Icon on a flat disc tinted with the slot colour.
+    lv_obj_t* disc = lv_obj_create(tile);
+    lv_obj_remove_style_all(disc);
+    lv_obj_set_size(disc, 44, 44);
+    lv_obj_set_style_radius(disc, LV_RADIUS_CIRCLE, 0);
+    lv_obj_set_style_bg_opa(disc, LV_OPA_COVER, 0);
+    lv_obj_set_style_bg_color(disc, s.valid ? lv_color_mix(accent, p.surface, LV_OPA_30) : p.raised, 0);
+    lv_obj_remove_flag(disc, LV_OBJ_FLAG_CLICKABLE);
+    lv_obj_t* icon = lv_label_create(disc);
     lv_label_set_text(icon, s.valid ? LV_SYMBOL_PLAY : LV_SYMBOL_PLUS);
-    lv_obj_set_style_text_font(icon, &lv_font_montserrat_28, 0);
+    lv_obj_set_style_text_font(icon, &lv_font_montserrat_20, 0);
+    lv_obj_set_style_text_color(icon, s.valid ? accent : p.muted, 0);
+    lv_obj_center(icon);
 
     lv_obj_t* name = lv_label_create(tile);
     lv_label_set_long_mode(name, LV_LABEL_LONG_DOT);
-    lv_obj_set_width(name, 88);
+    lv_obj_set_width(name, 128);
+    if (!s.valid) lv_obj_set_style_text_color(name, p.muted, 0);
     lv_obj_set_style_text_align(name, LV_TEXT_ALIGN_CENTER, 0);
     lv_label_set_text(name, s.valid ? s.name.c_str() : "Empty");
 
     lv_obj_t* ver = lv_label_create(tile);
     lv_label_set_long_mode(ver, LV_LABEL_LONG_DOT);
-    lv_obj_set_width(ver, 88);
+    lv_obj_set_width(ver, 128);
     lv_obj_set_style_text_align(ver, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_set_style_text_font(ver, &lv_font_montserrat_12, 0);
+    lv_obj_set_style_text_color(ver, p.muted, 0);
     String v = String("Slot ") + (slot + 1);
     if (s.valid && !s.version.isEmpty()) v += " - " + s.version;
     lv_label_set_text(ver, v.c_str());
@@ -127,7 +148,7 @@ lv_obj_t* create() {
 
     lv_obj_t* hint = lv_label_create(scr);
     lv_obj_set_style_text_font(hint, &lv_font_montserrat_12, 0);
-    lv_obj_set_style_text_opa(hint, LV_OPA_60, 0);
+    lv_obj_set_style_text_color(hint, Theme::c().muted, 0);
     lv_label_set_text(hint, "Tap/click: start   -   long press: menu");
     lv_obj_set_style_align(hint, LV_ALIGN_CENTER, 0);
 
@@ -136,17 +157,30 @@ lv_obj_t* create() {
     lv_obj_set_size(nav, LV_PCT(100), LV_SIZE_CONTENT);
     lv_obj_set_flex_flow(nav, LV_FLEX_FLOW_ROW);
     lv_obj_set_flex_align(nav, LV_FLEX_ALIGN_SPACE_BETWEEN, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
-    struct Item { const char* text; ScreenId id; };
+    const Theme::Palette& p = Theme::c();
+    struct Item { const char* icon; const char* text; ScreenId id; lv_color_t color; };
     const Item items[] = {
-        {LV_SYMBOL_DOWNLOAD " Catalog", ScreenId::Catalog},
-        {LV_SYMBOL_SD_CARD " SD", ScreenId::FileBrowser},
-        {LV_SYMBOL_LIST " Slots", ScreenId::SlotManager},
-        {LV_SYMBOL_SETTINGS, ScreenId::Settings},
+        {LV_SYMBOL_DOWNLOAD, "Catalog", ScreenId::Catalog, p.teal},
+        {LV_SYMBOL_SD_CARD, "SD", ScreenId::FileBrowser, p.amber},
+        {LV_SYMBOL_LIST, "Slots", ScreenId::SlotManager, p.sage},
+        {LV_SYMBOL_SETTINGS, nullptr, ScreenId::Settings, p.muted},
     };
     for (const auto& it : items) {
-        lv_obj_t* b = Ui::button(nav, it.text, navCb, reinterpret_cast<void*>(static_cast<intptr_t>(it.id)));
+        lv_obj_t* b = lv_button_create(nav);
+        lv_obj_add_event_cb(b, navCb, LV_EVENT_CLICKED, reinterpret_cast<void*>(static_cast<intptr_t>(it.id)));
         lv_obj_set_height(b, 34);
-        lv_obj_set_style_pad_hor(b, 8, 0);
+        lv_obj_set_style_pad_hor(b, 10, 0);
+        lv_obj_set_flex_flow(b, LV_FLEX_FLOW_ROW);
+        lv_obj_set_flex_align(b, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
+        lv_obj_set_style_pad_column(b, 6, 0);
+        Theme::focusColor(b, it.color);
+        lv_obj_t* icon = lv_label_create(b);
+        lv_label_set_text(icon, it.icon);
+        lv_obj_set_style_text_color(icon, it.color, 0);
+        if (it.text) {
+            lv_obj_t* l = lv_label_create(b);
+            lv_label_set_text(l, it.text);
+        }
     }
     if (first) lv_group_focus_obj(first);
     return scr;

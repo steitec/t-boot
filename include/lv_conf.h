@@ -27,6 +27,7 @@
 #define LV_FONT_DEFAULT        &lv_font_montserrat_14
 
 #define LV_USE_THEME_DEFAULT   1
+#define LV_USE_SNAPSHOT        1   // serial screenshots (ui/DebugConsole)
 #define LV_THEME_DEFAULT_GROW  0
 #define LV_THEME_DEFAULT_TRANSITION_TIME 60
 

@@ -1,5 +1,6 @@
 #include "Widgets.h"
 #include "StatusBar.h"
+#include "ui/Theme.h"
 
 namespace {
 struct Callback {
@@ -100,7 +101,9 @@ lv_obj_t* makeScreen() {
     return scr;
 }
 
-lv_obj_t* header(lv_obj_t* scr, const char* title, ScreenId back) {
+lv_obj_t* header(lv_obj_t* scr, const char* title, ScreenId back) { return header(scr, title, back, Theme::c().teal); }
+
+lv_obj_t* header(lv_obj_t* scr, const char* title, ScreenId back, lv_color_t accent) {
     lv_obj_t* row = lv_obj_create(scr);
     lv_obj_remove_style_all(row);
     lv_obj_set_size(row, LV_PCT(100), LV_SIZE_CONTENT);
@@ -109,15 +112,18 @@ lv_obj_t* header(lv_obj_t* scr, const char* title, ScreenId back) {
     lv_obj_set_style_pad_column(row, 8, 0);
 
     lv_obj_t* b = lv_button_create(row);
-    lv_obj_set_size(b, 40, 28);
+    lv_obj_set_size(b, 36, 28);
+    Theme::focusColor(b, accent);
     lv_obj_t* l = lv_label_create(b);
     lv_label_set_text(l, LV_SYMBOL_LEFT);
+    lv_obj_set_style_text_color(l, accent, 0);
     lv_obj_center(l);
     lv_obj_add_event_cb(b, backCb, LV_EVENT_CLICKED, reinterpret_cast<void*>(static_cast<intptr_t>(back)));
 
     lv_obj_t* t = lv_label_create(row);
     lv_label_set_text(t, title);
     lv_obj_set_style_text_font(t, &lv_font_montserrat_20, 0);
+    lv_obj_set_style_text_color(t, accent, 0);
     return row;
 }
 

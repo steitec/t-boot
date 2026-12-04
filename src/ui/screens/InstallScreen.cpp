@@ -3,6 +3,7 @@
 #include "app/BootManager.h"
 #include "config.h"
 #include "installer/FirmwareInstaller.h"
+#include "ui/Theme.h"
 #include "ui/components/Widgets.h"
 
 namespace {
@@ -44,11 +45,12 @@ void tick(lv_timer_t* t) {
     if (state == FirmwareInstaller::State::Done) {
         BootManager::identifyFromCatalog(false);
         lv_bar_set_value(st->bar, 100, LV_ANIM_OFF);
-        lv_obj_set_style_text_color(st->msg, lv_palette_main(LV_PALETTE_GREEN), 0);
+        lv_obj_set_style_text_color(st->msg, Theme::ok(), 0);
         lv_obj_t* b = Ui::button(st->buttons, LV_SYMBOL_PLAY " Start now", startNow);
+        Theme::primaryButton(b, Theme::slotColor(FirmwareInstaller::slot()));
         lv_group_focus_obj(b);
     } else {
-        lv_obj_set_style_text_color(st->msg, lv_palette_main(LV_PALETTE_RED), 0);
+        lv_obj_set_style_text_color(st->msg, Theme::error(), 0);
     }
     lv_obj_t* back = Ui::button(st->buttons, LV_SYMBOL_HOME " Dashboard", toDashboard);
     if (state != FirmwareInstaller::State::Done) lv_group_focus_obj(back);
@@ -62,10 +64,12 @@ lv_obj_t* create() {
     lv_obj_t* title = lv_label_create(scr);
     lv_label_set_text_fmt(title, LV_SYMBOL_DOWNLOAD " Installing to slot %d", FirmwareInstaller::slot() + 1);
     lv_obj_set_style_text_font(title, &lv_font_montserrat_20, 0);
+    lv_obj_set_style_text_color(title, Theme::slotColor(FirmwareInstaller::slot()), 0);
 
     auto* st = new State{};
     st->bar = lv_bar_create(scr);
-    lv_obj_set_size(st->bar, 260, 14);
+    lv_obj_set_size(st->bar, 260, 10);
+    lv_obj_set_style_bg_color(st->bar, Theme::slotColor(FirmwareInstaller::slot()), LV_PART_INDICATOR);
     lv_bar_set_range(st->bar, 0, 100);
     st->bytes = lv_label_create(scr);
     st->msg = lv_label_create(scr);

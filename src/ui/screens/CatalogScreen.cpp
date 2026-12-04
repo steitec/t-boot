@@ -4,6 +4,7 @@
 #include "config.h"
 #include "net/CatalogClient.h"
 #include "net/WiFiManager.h"
+#include "ui/Theme.h"
 #include "ui/components/Widgets.h"
 
 namespace {
@@ -45,16 +46,28 @@ void rebuildList(State* st) {
         lv_obj_set_style_pad_all(b, 5, 0);
         lv_obj_set_style_pad_row(b, 1, 0);
         lv_obj_t* t = lv_label_create(b);
+        lv_label_set_long_mode(t, LV_LABEL_LONG_DOT);
+        lv_obj_set_size(t, LV_PCT(100), lv_font_get_line_height(&lv_font_montserrat_14));
         String line = e.name + "  " + e.version;
         if (e.size) line += "  (" + Ui::formatBytes(e.size) + ")";
         lv_label_set_text(t, line.c_str());
-        lv_obj_t* d = lv_label_create(b);
+        lv_obj_t* sub = lv_obj_create(b);
+        lv_obj_remove_style_all(sub);
+        lv_obj_set_size(sub, LV_PCT(100), LV_SIZE_CONTENT);
+        lv_obj_set_flex_flow(sub, LV_FLEX_FLOW_ROW);
+        lv_obj_set_style_pad_column(sub, 6, 0);
+        lv_obj_remove_flag(sub, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_t* cat = lv_label_create(sub);
+        lv_obj_set_style_text_font(cat, &lv_font_montserrat_12, 0);
+        lv_obj_set_style_text_color(cat, Theme::categoryColor(e.category), 0);
+        lv_label_set_text(cat, e.category.c_str());
+        lv_obj_t* d = lv_label_create(sub);
         lv_label_set_long_mode(d, LV_LABEL_LONG_DOT);
-        lv_obj_set_width(d, LV_PCT(100));
+        lv_obj_set_flex_grow(d, 1);
+        lv_obj_set_height(d, lv_font_get_line_height(&lv_font_montserrat_12));
         lv_obj_set_style_text_font(d, &lv_font_montserrat_12, 0);
-        lv_obj_set_style_text_opa(d, LV_OPA_70, 0);
-        String sub = "[" + e.category + "] " + e.description;
-        lv_label_set_text(d, sub.c_str());
+        lv_obj_set_style_text_color(d, Theme::c().muted, 0);
+        lv_label_set_text(d, e.description.c_str());
         lv_obj_add_event_cb(b, openEntry, LV_EVENT_CLICKED, reinterpret_cast<void*>(static_cast<intptr_t>(i)));
     }
     if (idx.empty()) {
@@ -116,7 +129,7 @@ void installCb(lv_event_t* e) {
 namespace CatalogScreen {
 lv_obj_t* create() {
     lv_obj_t* scr = Ui::makeScreen();
-    lv_obj_t* hdr = Ui::header(scr, "Online Catalog");
+    lv_obj_t* hdr = Ui::header(scr, "Catalog", ScreenId::Dashboard, Theme::c().teal);
     auto* st = new State{};
     cur = st;
 
@@ -126,6 +139,7 @@ lv_obj_t* create() {
     lv_obj_set_flex_grow(st->status, 1);
     lv_label_set_long_mode(st->status, LV_LABEL_LONG_SCROLL_CIRCULAR);
     lv_obj_set_style_text_font(st->status, &lv_font_montserrat_12, 0);
+    lv_obj_set_style_text_color(st->status, Theme::c().muted, 0);
 
     lv_obj_t* row = lv_obj_create(scr);
     lv_obj_remove_style_all(row);
@@ -161,7 +175,7 @@ lv_obj_t* create() {
 
 lv_obj_t* createDetail(int index) {
     lv_obj_t* scr = Ui::makeScreen();
-    Ui::header(scr, "Details", ScreenId::Catalog);
+    Ui::header(scr, "Details", ScreenId::Catalog, Theme::c().teal);
     const auto& all = CatalogClient::entries();
     if (index < 0 || index >= static_cast<int>(all.size())) return scr;
     const auto& c = all[index];
@@ -176,6 +190,7 @@ lv_obj_t* createDetail(int index) {
     lv_obj_t* name = lv_label_create(body);
     lv_label_set_text(name, c.name.c_str());
     lv_obj_set_style_text_font(name, &lv_font_montserrat_20, 0);
+    lv_obj_set_style_text_color(name, Theme::categoryColor(c.category), 0);
 
     auto wrapLabel = [&](const String& text, const lv_font_t* font) {
         lv_obj_t* l = lv_label_create(body);
@@ -187,15 +202,15 @@ lv_obj_t* createDetail(int index) {
     };
     String meta = "Version " + c.version + "  -  " + c.category;
     if (c.size) meta += "  -  " + Ui::formatBytes(c.size);
-    wrapLabel(meta, &lv_font_montserrat_12);
+    lv_obj_set_style_text_color(wrapLabel(meta, &lv_font_montserrat_12), Theme::c().muted, 0);
     wrapLabel(c.description, &lv_font_montserrat_14);
     if (!c.changelog.isEmpty()) {
-        wrapLabel("Changelog", &lv_font_montserrat_16);
-        wrapLabel(c.changelog, &lv_font_montserrat_12);
+        lv_obj_set_style_text_color(wrapLabel("Changelog", &lv_font_montserrat_14), Theme::c().teal, 0);
+        lv_obj_set_style_text_color(wrapLabel(c.changelog, &lv_font_montserrat_12), Theme::c().muted, 0);
     }
     if (c.sha256.isEmpty()) {
         lv_obj_t* w = wrapLabel(LV_SYMBOL_WARNING " No SHA256 in catalog - integrity not verified", &lv_font_montserrat_12);
-        lv_obj_set_style_text_color(w, lv_palette_main(LV_PALETTE_ORANGE), 0);
+        lv_obj_set_style_text_color(w, Theme::warn(), 0);
     }
 
     lv_obj_t* row = lv_obj_create(scr);
@@ -210,6 +225,7 @@ lv_obj_t* createDetail(int index) {
         if (si.valid && si.catalogId == c.id) text = String(LV_SYMBOL_REFRESH " Slot ") + (s + 1);
         lv_obj_t* b = Ui::button(row, text.c_str(), installCb, reinterpret_cast<void*>(static_cast<intptr_t>((index << 4) | s)));
         lv_obj_set_height(b, 32);
+        Theme::primaryButton(b, Theme::slotColor(s));
         if (!first || (si.valid && si.catalogId == c.id)) first = b;
     }
     if (first) lv_group_focus_obj(first);

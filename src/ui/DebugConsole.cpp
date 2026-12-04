@@ -1,0 +1,60 @@
+#include "DebugConsole.h"
+#include <Arduino.h>
+#include <lvgl.h>
+#include "UIManager.h"
+#include "app/Settings.h"
+#include "components/Widgets.h"
+
+namespace {
+String line;
+
+void sendLayer(const char* name, lv_obj_t* obj, lv_color_format_t cf) {
+    lv_draw_buf_t* buf = lv_snapshot_take(obj, cf);
+    if (!buf) {
+        Serial.printf("\nSNAP %s ERR\n", name);
+        return;
+    }
+    const uint32_t len = buf->header.stride * buf->header.h;
+    Serial.printf("\nSNAP %s %u %u %u %u\n", name, static_cast<unsigned>(buf->header.w),
+                  static_cast<unsigned>(buf->header.h), static_cast<unsigned>(buf->header.stride),
+                  static_cast<unsigned>(len));
+    Serial.write(buf->data, len);
+    Serial.flush();
+    lv_draw_buf_destroy(buf);
+}
+
+void run(const String& cmd) {
+    if (cmd == "shot") {
+        sendLayer("screen", lv_screen_active(), LV_COLOR_FORMAT_RGB565);
+        sendLayer("top", lv_layer_top(), LV_COLOR_FORMAT_ARGB8888);
+        Serial.print("\nSNAPEND\n");
+    } else if (cmd.startsWith("show ")) {
+        UIManager::show(static_cast<ScreenId>(cmd.substring(5).toInt()));
+    } else if (cmd == "dialog") {
+        Dialogs::choice("Delete slot 1?", "Firmware only, or firmware and its private data?",
+                        {"App", "App+Data", "Cancel"}, nullptr);
+    } else if (cmd == "theme") {
+        Settings::darkTheme = !Settings::darkTheme;
+        UIManager::applyTheme();
+        UIManager::show(ScreenId::Dashboard);
+    }
+}
+}  // namespace
+
+namespace DebugConsole {
+void poll() {
+    while (Serial.available()) {
+        char c = static_cast<char>(Serial.read());
+        if (c == '\n' || c == '\r') {
+            String cmd = line;
+            line = "";
+            if (!cmd.isEmpty()) {
+                run(cmd);
+                return;  // let LVGL switch screens before the next command
+            }
+        } else if (line.length() < 32) {
+            line += c;
+        }
+    }
+}
+}  // namespace DebugConsole

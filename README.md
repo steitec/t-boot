@@ -197,5 +197,9 @@ Noch nicht auf Hardware geprüft:
 Hinweis zu TFT_eSPI: Auf dem ESP32-S3 mit Arduino-Core 2.0.x ist `-D USE_FSPI_PORT` nötig, sonst stürzt
 das Gerät beim Display-Start ab (schwarzes Display, Neustartschleife).
 
+Farben: `src/ui/Theme.cpp` (dunkles und helles Schema, flächige Akzente; Slot 1 blau, Slot 2 violett).
+Screenshots per USB (T-Boot muss laufen, z. B. Dashboard): `~/.platformio/penv/bin/python scripts/screenshot.py out.png --show 1`;
+die seriellen Befehle stehen in `src/ui/DebugConsole.h`.
+
 Die UI ist auf Englisch, weil die eingebauten LVGL-Schriften keine Umlaute enthalten
 (für Deutsch: Schrift mit `lv_font_conv` inkl. äöüß erzeugen).

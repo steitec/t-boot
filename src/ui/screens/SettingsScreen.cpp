@@ -8,6 +8,7 @@
 #include "storage/SlotStorage.h"
 #include "storage/SpiffsVault.h"
 #include "ui/components/StatusBar.h"
+#include "ui/Theme.h"
 #include "ui/components/Widgets.h"
 
 namespace {
@@ -89,11 +90,12 @@ void formatCb(lv_event_t*) {
 }
 void rebootCb(lv_event_t*) { esp_restart(); }
 
-lv_obj_t* section(lv_obj_t* parent, const char* title) {
+lv_obj_t* section(lv_obj_t* parent, const char* title, lv_color_t color) {
     lv_obj_t* l = lv_label_create(parent);
     lv_label_set_text(l, title);
     lv_obj_set_style_text_font(l, &lv_font_montserrat_16, 0);
-    lv_obj_set_style_text_color(l, lv_theme_get_color_primary(parent), 0);
+    lv_obj_set_style_text_color(l, color, 0);
+    lv_obj_set_style_pad_top(l, 4, 0);
     return l;
 }
 
@@ -115,16 +117,17 @@ lv_obj_t* row(lv_obj_t* parent, const char* label) {
 namespace SettingsScreen {
 lv_obj_t* create() {
     lv_obj_t* scr = Ui::makeScreen();
-    Ui::header(scr, "Settings");
+    const Theme::Palette& p = Theme::c();
+    Ui::header(scr, "Settings", ScreenId::Dashboard, p.muted);
     auto* st = new State{};
 
-    section(scr, LV_SYMBOL_WIFI " WiFi");
+    section(scr, LV_SYMBOL_WIFI " WiFi", p.blue);
     st->wifiLabel = lv_label_create(scr);
     lv_obj_t* r = row(scr, nullptr);
     lv_obj_t* first = Ui::button(r, LV_SYMBOL_REFRESH " Scan & connect", scanCb);
     Ui::button(r, LV_SYMBOL_TRASH " Forget", forgetCb);
 
-    section(scr, LV_SYMBOL_POWER " Boot");
+    section(scr, LV_SYMBOL_POWER " Boot", p.sage);
     r = row(scr, "Auto-boot last slot");
     lv_obj_t* sw = lv_switch_create(r);
     if (Settings::autoBoot) lv_obj_add_state(sw, LV_STATE_CHECKED);
@@ -138,7 +141,7 @@ lv_obj_t* create() {
         if (kTimeouts[i] == Settings::autoBootSec) lv_dropdown_set_selected(dd, i);
     lv_obj_add_event_cb(dd, timeoutCb, LV_EVENT_VALUE_CHANGED, nullptr);
 
-    section(scr, LV_SYMBOL_IMAGE " Display");
+    section(scr, LV_SYMBOL_IMAGE " Display", p.violet);
     r = row(scr, "Theme");
     dd = lv_dropdown_create(r);
     lv_dropdown_set_options(dd, "Dark\nLight");
@@ -146,16 +149,17 @@ lv_obj_t* create() {
     lv_dropdown_set_selected(dd, Settings::darkTheme ? 0 : 1);
     lv_obj_add_event_cb(dd, themeCb, LV_EVENT_VALUE_CHANGED, nullptr);
 
-    section(scr, LV_SYMBOL_DRIVE " Storage");
+    section(scr, LV_SYMBOL_DRIVE " Storage", p.amber);
     lv_obj_t* fs = lv_label_create(scr);
     lv_label_set_text_fmt(fs, "LittleFS: %s used of %s", Ui::formatBytes(LittleFSManager::usedBytes()).c_str(),
                           Ui::formatBytes(LittleFSManager::totalBytes()).c_str());
     r = row(scr, nullptr);
     Ui::button(r, LV_SYMBOL_WARNING " Format storage", formatCb);
 
-    section(scr, LV_SYMBOL_HOME " About");
+    section(scr, LV_SYMBOL_HOME " About", p.teal);
     lv_obj_t* about = lv_label_create(scr);
     lv_obj_set_style_text_font(about, &lv_font_montserrat_12, 0);
+    lv_obj_set_style_text_color(about, p.muted, 0);
     const esp_partition_t* running = esp_ota_get_running_partition();
     lv_label_set_text_fmt(about, "%s %s\nRunning from: %s\nHeap free: %u KB   PSRAM free: %u KB", TBOOT_NAME, TBOOT_VERSION,
                           running ? running->label : "?", static_cast<unsigned>(ESP.getFreeHeap() / 1024),
