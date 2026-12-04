@@ -203,3 +203,9 @@ die seriellen Befehle stehen in `src/ui/DebugConsole.h`.
 
 Die UI ist auf Englisch, weil die eingebauten LVGL-Schriften keine Umlaute enthalten
 (für Deutsch: Schrift mit `lv_font_conv` inkl. äöüß erzeugen).
+
+## Lizenz
+
+MIT, siehe `LICENSE`. Ausnahmen: `bootloader/bootloader_components/main/bootloader_start.c` beruht auf einem
+ESP-IDF-Beispiel, und `bootloader/prebuilt/tboot_bootloader.bin` enthält ESP-IDF-Code; beides steht unter
+Apache-2.0 (Espressif Systems). Bibliotheken (LVGL, TFT_eSPI, ArduinoJson) lädt PlatformIO mit ihren eigenen Lizenzen.
