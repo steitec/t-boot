@@ -3,6 +3,7 @@
 #include <lvgl.h>
 #include "UIManager.h"
 #include "app/Settings.h"
+#include "net/CatalogClient.h"
 #include "components/Widgets.h"
 
 namespace {
@@ -29,10 +30,14 @@ void run(const String& cmd) {
         sendLayer("top", lv_layer_top(), LV_COLOR_FORMAT_ARGB8888);
         Serial.print("\nSNAPEND\n");
     } else if (cmd.startsWith("show ")) {
-        UIManager::show(static_cast<ScreenId>(cmd.substring(5).toInt()));
+        String args = cmd.substring(5);
+        int sp = args.indexOf(' ');
+        UIManager::show(static_cast<ScreenId>(args.toInt()), sp > 0 ? args.substring(sp + 1).toInt() : 0);
     } else if (cmd == "dialog") {
         Dialogs::choice("Delete slot 1?", "Firmware only, or firmware and its private data?",
                         {"App", "App+Data", "Cancel"}, nullptr);
+    } else if (cmd == "refresh") {
+        CatalogClient::refreshAsync();
     } else if (cmd == "theme") {
         Settings::darkTheme = !Settings::darkTheme;
         UIManager::applyTheme();

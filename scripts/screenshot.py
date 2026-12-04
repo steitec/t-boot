@@ -5,6 +5,7 @@
 
 --show N opens screen N first (0 Dashboard, 1 Catalog, 3 Slots, 4 Settings, 5 SD card; see ScreenId).
 --cmd sends another console command first (e.g. dialog, theme; see src/ui/DebugConsole.h).
+--wait S waits S seconds after the commands (slow screens, e.g. SD card); --scale N enlarges the PNG.
 T-Boot sends the active screen (RGB565) and the top layer with status bar and dialogs (ARGB8888);
 both are combined into one PNG.
 """
@@ -59,6 +60,8 @@ def main():
     p.add_argument("--show", type=int)
     p.add_argument("--cmd", action="append", default=[])
     p.add_argument("--port")
+    p.add_argument("--wait", type=float, default=0)
+    p.add_argument("--scale", type=int, default=1)
     a = p.parse_args()
     port = a.port or sorted(glob.glob("/dev/ttyACM*"))[0]
     with serial.Serial(port, 115200, timeout=0.2) as s:
@@ -66,6 +69,7 @@ def main():
         for c in cmds:
             s.write(f"{c}\n".encode())
             time.sleep(1.2)
+        time.sleep(a.wait)
         s.reset_input_buffer()
         s.write(b"shot\n")
         layers = read_layers(s)
@@ -84,6 +88,13 @@ def main():
                 b = (tb * ta + b * (255 - ta)) // 255
             k = (y * w + x) * 3
             rgb[k:k + 3] = bytes((r, g, b))
+    k = a.scale
+    if k > 1:
+        rows = []
+        for y in range(h):
+            row = b"".join(bytes(rgb[(y * w + x) * 3:(y * w + x) * 3 + 3]) * k for x in range(w))
+            rows.extend([row] * k)
+        rgb, w, h = b"".join(rows), w * k, h * k
     png(a.out, w, h, bytes(rgb))
     print(a.out)
 
