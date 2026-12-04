@@ -40,7 +40,7 @@ void splashStatus(const String& text) {
     if (!splashSub) return;
     lv_label_set_text(splashSub, text.c_str());
     lv_obj_align(splashSub, LV_ALIGN_CENTER, 0, 22);
-    lv_timer_handler();
+    lv_refr_now(nullptr);  // draw now: the caller blocks for a while
 }
 
 void showSplash() {

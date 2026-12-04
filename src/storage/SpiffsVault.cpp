@@ -117,6 +117,7 @@ bool erasePartition(const esp_partition_t* p) { return esp_partition_erase_range
 bool backup(const esp_partition_t* p, int slot) {
     std::unique_ptr<uint8_t[]> buf(new (std::nothrow) uint8_t[kChunk]);
     if (!buf) return false;
+    const uint32_t t0 = millis();
     SpiBus::Guard g;
     SD.mkdir("/tboot");
     SD.mkdir(VAULT_SD_DIR);
@@ -142,7 +143,7 @@ bool backup(const esp_partition_t* p, int slot) {
         SD.remove(tmp);
     }
     if (!ok) SdCard::invalidate();
-    Serial.printf("[vault] backup %s: %s\n", path.c_str(), ok ? "ok" : "FAILED");
+    Serial.printf("[vault] backup %s: %s (%lu ms)\n", path.c_str(), ok ? "ok" : "FAILED", millis() - t0);
     return ok;
 }
 

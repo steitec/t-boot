@@ -119,7 +119,36 @@ Die offizielle Meshtastic-Firmware läuft unverändert, auch mit der grafischen 
    SD-Karte kopieren (`.factory.bin` geht auch).
 3. In T-Boot unter **SD** die Datei wählen und in einen Slot installieren.
 
-Meshtastic speichert seine Konfiguration im LittleFS der Partition `spiffs`.
+Ohne Kartenleser geht es auch per USB, z. B. für Slot 1:
+`esptool.py --chip esp32s3 write_flash 0x1A0000 firmware-t-deck-tft-<version>.bin` (Slot 2: `0x6A0000`).
+T-Boot zeigt dann den Namen aus dem Image an („workspace“).
+
+### Daten in `spiffs` und Sicherung auf SD
+
+Meshtastic (und viele andere Firmwares) speichert seine Daten im LittleFS der Partition `spiffs`. Davon gibt es
+nur eine, sie gehört immer dem zuletzt gestarteten Slot. T-Boot hält die Daten pro Slot getrennt:
+
+- Beim Einschalten sichert T-Boot den Inhalt nach `/tboot/spiffs/slotN.bin` auf der SD-Karte, wenn der Slot seit
+  der letzten Sicherung lief (Hinweis „Saving data of slot N...“, etwa 5 s für 1 MB).
+- Beim Start eines anderen Slots spielt T-Boot dessen Sicherung zurück oder leert die Partition.
+- Ohne SD-Karte ist ein Wechsel nur möglich, wenn dabei nichts verloren geht. Sonst kommt
+  „Insert the SD card…“ und der Slot startet nicht. Der zuletzt genutzte Slot startet immer.
+- Den Zustand merkt sich T-Boot in `/system/spiffs_vault` (Partition `storage`), nicht in NVS. Daten, deren Slot
+  sich nicht bestimmen lässt, landen als `orphan.bin` auf der SD-Karte.
+- „Clear data“ eines Slots löscht auch seine Sicherung; „Format storage“ löscht `spiffs` und alle Sicherungen.
+
+Einschränkungen:
+
+- Meshtastics eigenes Update (App, BLE, WLAN) nicht benutzen. Es schaltet auf `ota_1` um und überschreibt Slot 2.
+  Neue Versionen über T-Boot installieren; die Daten bleiben dabei erhalten.
+- Meshtastics Werksreset löscht die ganze NVS, damit auch WLAN-Zugang und Einstellungen von T-Boot.
+- Das LittleFS-Image aus dem Release (`littlefs-t-deck-tft-…bin`) wird nicht eingespielt; MUI läuft ohne.
+- Zurück zu T-Boot: aus- und wieder einschalten.
+
+Auf dem T-Deck geprüft (2026-12-04, Meshtastic 2.8.3 MUI): MUI läuft aus Slot 1, Region und Kanal überstehen
+Neustarts; Sicherung beim Einschalten; Wechsel zu Slot 2 (`examples/slot-test`) und zurück behält die
+Meshtastic-Einstellungen; ohne SD-Karte wird der Wechsel verweigert, Slot 1 startet trotzdem.
+Noch nicht auf Hardware geprüft: Meshtastic-Werksreset, „Clear data“, unterbrochene Sicherung.
 
 ## Datenisolation
 
