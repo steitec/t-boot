@@ -17,8 +17,14 @@ struct SlotInfo {
 namespace BootManager {
 const esp_partition_t* partition(int slot);
 SlotInfo info(int slot);
-void saveMeta(int slot, const String& name, const String& version, const String& catalogId, uint32_t size);
+// fileSha256: hex digest of the installed file (empty if unknown), used to find the slot in the catalog.
+void saveMeta(int slot, const String& name, const String& version, const String& catalogId, uint32_t size,
+              const String& fileSha256 = "");
 void clearMeta(int slot);
+// Takes name, version and id from the catalog for slots installed outside the catalog (SD card, esptool)
+// whose image matches a catalog entry by sha256. An image without a match is checked again only with
+// force (after a fresh catalog download).
+void identifyFromCatalog(bool force);
 // Sets the boot pointer to the slot and restarts. Only returns on error.
 bool launch(int slot, String& error);
 // Invalidates the slot image (erases the first sector) and its metadata.

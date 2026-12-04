@@ -66,6 +66,10 @@ Der Installer nimmt reine App-Images und „merged“-Images (Bootloader + Parti
 an; bei letzteren wird nur die App geschrieben. Enthält der Katalog einen `sha256`, wird die Datei damit geprüft
 und bei Abweichung verworfen. TLS-Zertifikate werden **nicht** geprüft, die Integrität hängt also am `sha256`.
 
+Slots, die nicht aus dem Katalog installiert wurden (SD-Karte, esptool), zeigen trotzdem Name und Version aus dem
+Katalog, wenn ihr Image per sha256 zu einem Eintrag passt. T-Boot prüft das beim Start, nach jedem Katalog-Abruf
+und nach einer Installation; bei Images ohne Treffer nur einmal pro Image (bis zum nächsten Katalog-Abruf).
+
 Katalogformat: `docs/catalog.example.json`. Die URL steht in `include/config.h` (`CATALOG_URL`).
 
 ### Online-Katalog

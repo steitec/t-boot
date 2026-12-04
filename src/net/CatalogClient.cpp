@@ -4,6 +4,7 @@
 #include <LittleFS.h>
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
+#include "app/BootManager.h"
 #include "config.h"
 #include "storage/LittleFSManager.h"
 
@@ -79,6 +80,7 @@ void applyPending() {
             if (f) { f.print(pendingJson); f.close(); }
         }
         st = CatalogClient::State::Ready;
+        BootManager::identifyFromCatalog(true);
     } else {
         err = e;
         Serial.printf("[catalog] %s\n", err.c_str());

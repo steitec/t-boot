@@ -42,6 +42,7 @@ void tick(lv_timer_t* t) {
     st->finished = true;
     lv_obj_remove_flag(st->buttons, LV_OBJ_FLAG_HIDDEN);
     if (state == FirmwareInstaller::State::Done) {
+        BootManager::identifyFromCatalog(false);
         lv_bar_set_value(st->bar, 100, LV_ANIM_OFF);
         lv_obj_set_style_text_color(st->msg, lv_palette_main(LV_PALETTE_GREEN), 0);
         lv_obj_t* b = Ui::button(st->buttons, LV_SYMBOL_PLAY " Start now", startNow);

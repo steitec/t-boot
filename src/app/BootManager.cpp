@@ -1,7 +1,9 @@
 #include "BootManager.h"
 #include <Preferences.h>
 #include <esp_ota_ops.h>
+#include <mbedtls/sha256.h>
 #include "Settings.h"
+#include "net/CatalogClient.h"
 #include "config.h"
 #include "storage/SlotStorage.h"
 #include "storage/SpiffsVault.h"
@@ -32,6 +34,27 @@ uint32_t imageLength(const esp_partition_t* p) {
     off = (off + 15) & ~15u;        // padded to 16 bytes
     if (hdr.hash_appended) off += 32;
     return off;
+}
+
+// Hex sha256 of the first len bytes of the partition.
+String flashSha256(const esp_partition_t* p, uint32_t len) {
+    mbedtls_sha256_context ctx;
+    mbedtls_sha256_init(&ctx);
+    mbedtls_sha256_starts(&ctx, 0);
+    static uint8_t buf[4096];
+    bool ok = true;
+    for (uint32_t off = 0; off < len && ok; off += sizeof(buf)) {
+        uint32_t n = min<uint32_t>(sizeof(buf), len - off);
+        ok = esp_partition_read(p, off, buf, n) == ESP_OK;
+        if (ok) mbedtls_sha256_update(&ctx, buf, n);
+    }
+    uint8_t d[32];
+    mbedtls_sha256_finish(&ctx, d);
+    mbedtls_sha256_free(&ctx);
+    if (!ok) return "";
+    char hex[65];
+    for (int i = 0; i < 32; ++i) snprintf(hex + i * 2, 3, "%02x", d[i]);
+    return hex;
 }
 }  // namespace
 
@@ -75,9 +98,12 @@ SlotInfo info(int slot) {
     return s;
 }
 
-void saveMeta(int slot, const String& name, const String& version, const String& catalogId, uint32_t size) {
+void saveMeta(int slot, const String& name, const String& version, const String& catalogId, uint32_t size,
+              const String& fileSha256) {
     Preferences p;
     p.begin("tboot_slots", false);
+    p.putString(key("sh", slot).c_str(), fileSha256);
+    p.remove(key("ck", slot).c_str());
     p.putString(key("n", slot).c_str(), name);
     p.putString(key("v", slot).c_str(), version);
     p.putString(key("id", slot).c_str(), catalogId);
@@ -97,7 +123,52 @@ void clearMeta(int slot) {
     p.remove(key("id", slot).c_str());
     p.remove(key("sz", slot).c_str());
     p.remove(key("fp", slot).c_str());
+    p.remove(key("sh", slot).c_str());
+    p.remove(key("ck", slot).c_str());
     p.end();
+}
+
+void identifyFromCatalog(bool force) {
+    const auto& entries = CatalogClient::entries();
+    if (entries.empty()) return;
+    for (int slot = 0; slot < SLOT_COUNT; ++slot) {
+        SlotInfo s = info(slot);
+        if (!s.valid || !s.catalogId.isEmpty()) continue;
+        esp_app_desc_t desc;
+        if (esp_ota_get_partition_description(s.part, &desc) != ESP_OK) continue;
+        const String fp = fingerprint(desc);
+
+        Preferences p;
+        p.begin("tboot_slots", true);
+        const bool metaValid = p.getString(key("fp", slot).c_str(), "") == fp;
+        const String fileSha = metaValid ? p.getString(key("sh", slot).c_str(), "") : String();
+        const String checked = p.getString(key("ck", slot).c_str(), "");
+        p.end();
+        if (!force && checked == fp) continue;
+
+        const uint32_t len = imageLength(s.part);
+        String imageSha;  // hashed only if an entry has the image's size
+        const CatalogEntry* match = nullptr;
+        for (const auto& e : entries) {
+            String want = e.sha256;
+            want.toLowerCase();
+            if (want.isEmpty()) continue;
+            if (!fileSha.isEmpty() && want == fileSha) { match = &e; break; }
+            if (len && e.size == len) {
+                if (imageSha.isEmpty()) imageSha = flashSha256(s.part, len);
+                if (want == imageSha) { match = &e; break; }
+            }
+        }
+        if (match) {
+            Serial.printf("[tboot] slot %d identified as %s %s\n", slot + 1, match->name.c_str(),
+                          match->version.c_str());
+            saveMeta(slot, match->name, match->version, match->id, metaValid ? s.imageSize : len, fileSha);
+        } else {
+            p.begin("tboot_slots", false);
+            p.putString(key("ck", slot).c_str(), fp);
+            p.end();
+        }
+    }
 }
 
 bool launch(int slot, String& error) {

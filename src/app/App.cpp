@@ -50,6 +50,7 @@ void setup() {
 
     WiFiManager::begin();
     CatalogClient::loadCache();
+    BootManager::identifyFromCatalog(false);
 
     const int last = Settings::lastSlot;
     const bool lastValid = last >= 0 && BootManager::info(last).valid;

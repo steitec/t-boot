@@ -224,7 +224,7 @@ bool run(String& error) {
         if (name.isEmpty()) name = desc.project_name;
         if (version.isEmpty()) version = desc.version;
     }
-    BootManager::saveMeta(current.slot, name, version, current.catalogId, written);
+    BootManager::saveMeta(current.slot, name, version, current.catalogId, written, toHex(digest, 32));
     return true;
 }
 
