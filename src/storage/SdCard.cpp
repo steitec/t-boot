@@ -18,4 +18,10 @@ bool mount() {
 }
 
 void invalidate() { ready = false; }
+
+void unmount() {
+    SpiBus::Guard g;
+    SD.end();
+    ready = false;
+}
 }  // namespace SdCard

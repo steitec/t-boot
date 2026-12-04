@@ -4,6 +4,10 @@ T-Boot uses [semantic versioning](https://semver.org/). Releases are git tags `v
 the version from `git describe` (see `scripts/tboot_version.py`), so builds between releases show e.g.
 `0.1.0-3-gabc1234`.
 
+## Unreleased
+
+- Unmount the SD card before starting a firmware, so it finds the card idle.
+
 ## 0.1.0 – 2026-12-04
 
 First public version.

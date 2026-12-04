@@ -5,6 +5,7 @@
 #include "Settings.h"
 #include "net/CatalogClient.h"
 #include "config.h"
+#include "storage/SdCard.h"
 #include "storage/SlotStorage.h"
 #include "storage/SpiffsVault.h"
 
@@ -187,6 +188,9 @@ bool launch(int slot, String& error) {
         error = String("Setting boot partition failed: ") + esp_err_to_name(err);
         return false;
     }
+    // A soft restart does not power-cycle the card: leave it unmounted so the
+    // firmware finds it idle (Meshtastic MUI reads its map tiles from it).
+    SdCard::unmount();
     delay(100);
     esp_restart();
     return true;

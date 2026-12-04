@@ -4,4 +4,5 @@
 namespace SdCard {
 bool mount();       // (re-)mounts the card; false if none is inserted
 void invalidate();  // forget the mount, next mount() starts over
+void unmount();     // closes the card cleanly, e.g. before a firmware starts
 }
