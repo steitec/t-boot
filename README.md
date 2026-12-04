@@ -7,6 +7,15 @@ Built after `spec.odt`. Works on the T-Deck and T-Deck Plus.
 
 **Documentation with screenshots: [Wiki](https://github.com/steitec/t-boot/wiki)**
 
+## Install without building
+
+Download the images from the [latest release](https://github.com/steitec/t-boot/releases/latest):
+
+```bash
+esptool.py --chip esp32s3 write_flash 0x0 t-boot-<version>-full.bin        # first install (erases WiFi/settings)
+esptool.py --chip esp32s3 write_flash 0x20000 t-boot-<version>-update.bin  # update, keeps everything
+```
+
 ## Build & flash
 
 ```bash
@@ -37,6 +46,10 @@ Making a release:
 git tag -a v0.2.0 -m "T-Boot 0.2.0"
 git push origin v0.2.0 && git push nas v0.2.0
 ```
+
+Release images: `scripts/make_release.sh v0.2.0` builds the tag in a temporary worktree and writes
+`t-boot-v0.2.0-full.bin`, `t-boot-v0.2.0-update.bin` and `SHA256SUMS` to `release-v0.2.0/`; then
+`gh release create v0.2.0 release-v0.2.0/* --title "T-Boot 0.2.0" --notes-file …`.
 
 ## Partitions (16 MB)
 
