@@ -124,7 +124,7 @@ lv_obj_t* create() {
     lv_obj_set_size(refresh, 40, 28);
     st->status = lv_label_create(hdr);
     lv_obj_set_flex_grow(st->status, 1);
-    lv_label_set_long_mode(st->status, LV_LABEL_LONG_DOT);
+    lv_label_set_long_mode(st->status, LV_LABEL_LONG_SCROLL_CIRCULAR);
     lv_obj_set_style_text_font(st->status, &lv_font_montserrat_12, 0);
 
     lv_obj_t* row = lv_obj_create(scr);

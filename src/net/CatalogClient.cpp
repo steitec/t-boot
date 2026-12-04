@@ -57,6 +57,7 @@ void downloadTask(void*) {
     }
     if (body.isEmpty()) {
         if (err.isEmpty()) err = "Empty response";
+        Serial.printf("[catalog] %s: %s\n", CATALOG_URL, err.c_str());
         st = CatalogClient::State::Error;
     } else {
         pendingJson = body;
@@ -80,6 +81,7 @@ void applyPending() {
         st = CatalogClient::State::Ready;
     } else {
         err = e;
+        Serial.printf("[catalog] %s\n", err.c_str());
         st = CatalogClient::State::Error;
     }
     pendingJson = String();
