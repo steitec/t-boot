@@ -182,11 +182,13 @@ beschrieben – der schwierigste Teil und noch nicht umgesetzt.
 Am 2026-12-03 auf einem T-Deck geprüft: Start bis zum Dashboard, Display-Farben, Touch-Ausrichtung,
 Trackball-Navigation, Formatieren des Speichers beim ersten Start, Bootloader und Auto-Boot (siehe oben),
 Installation von SD-Karte und Start der installierten Firmware.
+Am 2026-12-04 (T-Deck Plus): WLAN-Verbindung, Laden des Online-Katalogs und Installation daraus
+(Bruce 1.17, merged image von einem GitHub-Release mit Redirect, sha256 geprüft) und Start aus Slot 2.
 
 Noch nicht auf Hardware geprüft:
 
-- Installation aus dem Online-Katalog
-- WLAN-Verbindung, Uhrzeit per NTP, Akkuanzeige
+- Uhrzeit per NTP, Akkuanzeige
+- die übrigen Katalog-Einträge (MeshCore, Saitama, RNode, Meshtastic Text-UI)
 
 Hinweis zu TFT_eSPI: Auf dem ESP32-S3 mit Arduino-Core 2.0.x ist `-D USE_FSPI_PORT` nötig, sonst stürzt
 das Gerät beim Display-Start ab (schwarzes Display, Neustartschleife).
