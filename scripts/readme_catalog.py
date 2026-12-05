@@ -14,7 +14,24 @@ import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BEGIN, END = "<!-- CATALOG:BEGIN -->", "<!-- CATALOG:END -->"
-LINKS = {"t-64": "https://github.com/steitec/t-64"}  # project links for entries without "source"
+# Project links for entries whose image is hosted in the catalog repository itself.
+LINKS = {
+    "meshtastic-mui": "https://github.com/meshtastic/firmware",
+    "meshtastic-text": "https://github.com/meshtastic/firmware",
+    "rnode": "https://github.com/markqvist/RNode_Firmware",
+    "bruce": "https://github.com/BruceDevices/firmware",
+}
+GITHUB_RELEASE = re.compile(r"^(https://github\.com/[^/]+/[^/]+)/releases/")
+
+
+def project_link(f):
+    """source field, else the GitHub project of the release the image comes from, else LINKS."""
+    if f.get("source"):
+        return f["source"]
+    m = GITHUB_RELEASE.match(f.get("url", ""))
+    if m and not m.group(1).endswith("/t-boot-catalog"):
+        return m.group(1)
+    return LINKS.get(f["id"])
 
 
 def size(n):
@@ -25,7 +42,7 @@ def table(firmwares):
     rows = ["| Firmware | Version | Size | Category | Description |", "|---|---|---|---|---|"]
     for f in firmwares:
         name = f["name"]
-        link = f.get("source") or LINKS.get(f["id"])
+        link = project_link(f)
         if link:
             name = f"[{name}]({link})"
         desc = f.get("description", "").replace("|", "\\|")

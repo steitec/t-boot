@@ -49,16 +49,16 @@ These firmwares can be installed over WiFi from T-Boot's catalog
 <!-- CATALOG:BEGIN -->
 | Firmware | Version | Size | Category | Description |
 |---|---|---|---|---|
-| CAIRN | 140 | 4.2 MB | MeshCore | MeshCore companion with touch UI, works with the MeshCore apps. Built for the T-Deck Plus. |
-| MCLite | 0.4.6 | 2.6 MB | MeshCore | Lightweight MeshCore messenger, set up with one config.json on the SD card. Built for the T-Deck Plus. |
-| MeshCore Companion (BLE) | 1.19.0 | 1.2 MB | MeshCore | MeshCore radio for the MeshCore phone app over Bluetooth. |
-| MeshCore Companion (USB) | 1.19.0 | 643 KB | MeshCore | MeshCore radio for the MeshCore app over USB serial. |
-| MeshCore Repeater | 1.19.0 | 1.1 MB | MeshCore | Turns the T-Deck into a MeshCore repeater. |
-| Saitama | 1.6.6 | 2.6 MB | MeshCore | Standalone MeshCore messenger with keyboard UI. Built for the T-Deck Plus. |
-| Meshtastic (MUI) | 2.8.3 | 3.9 MB | Meshtastic | Off-grid LoRa mesh messenger with touch UI. |
-| Meshtastic (text UI) | 2.8.3 | 2.3 MB | Meshtastic | Off-grid LoRa mesh messenger, classic text screens. |
-| RNode | 1.86 | 1.3 MB | Reticulum | Reticulum LoRa modem (RNode) with status display. |
-| Bruce | 1.17 | 4.4 MB | Tools | Multi-tool for WiFi, BLE, IR, RF and more. |
+| [CAIRN](https://github.com/cvhviz/CAIRN) | 140 | 4.2 MB | MeshCore | MeshCore companion with touch UI, works with the MeshCore apps. Built for the T-Deck Plus. |
+| [MCLite](https://github.com/laserir/MCLite) | 0.4.6 | 2.6 MB | MeshCore | Lightweight MeshCore messenger, set up with one config.json on the SD card. Built for the T-Deck Plus. |
+| [MeshCore Companion (BLE)](https://github.com/meshcore-dev/MeshCore) | 1.19.0 | 1.2 MB | MeshCore | MeshCore radio for the MeshCore phone app over Bluetooth. |
+| [MeshCore Companion (USB)](https://github.com/meshcore-dev/MeshCore) | 1.19.0 | 643 KB | MeshCore | MeshCore radio for the MeshCore app over USB serial. |
+| [MeshCore Repeater](https://github.com/meshcore-dev/MeshCore) | 1.19.0 | 1.1 MB | MeshCore | Turns the T-Deck into a MeshCore repeater. |
+| [Saitama](https://github.com/868meshbot/Saitama) | 1.6.6 | 2.6 MB | MeshCore | Standalone MeshCore messenger with keyboard UI. Built for the T-Deck Plus. |
+| [Meshtastic (MUI)](https://github.com/meshtastic/firmware) | 2.8.3 | 3.9 MB | Meshtastic | Off-grid LoRa mesh messenger with touch UI. |
+| [Meshtastic (text UI)](https://github.com/meshtastic/firmware) | 2.8.3 | 2.3 MB | Meshtastic | Off-grid LoRa mesh messenger, classic text screens. |
+| [RNode](https://github.com/markqvist/RNode_Firmware) | 1.86 | 1.3 MB | Reticulum | Reticulum LoRa modem (RNode) with status display. |
+| [Bruce](https://github.com/pr3y/Bruce) | 1.17 | 4.4 MB | Tools | Multi-tool for WiFi, BLE, IR, RF and more. |
 | [t-64 (C64 Emulator)](https://github.com/steitec/t-64) | 0.1.2 | 867 KB | Tools | Commodore 64 emulator: keyboard, trackball joystick, .d64 games from /c64/ on the SD card, sound. |
 <!-- CATALOG:END -->
 
