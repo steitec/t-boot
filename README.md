@@ -57,6 +57,7 @@ These firmwares can be installed over WiFi from T-Boot's catalog
 | [MeshCoreTerm](https://github.com/dabeani/meshcoreterm) | 0.9.16 | 3.2 MB | MeshCore | Retro terminal-style MeshCore messenger with offline maps and a WebUI. Built for the T-Deck Plus. |
 | [Saitama](https://github.com/868meshbot/Saitama) | 1.6.6 | 2.6 MB | MeshCore | Standalone MeshCore messenger with keyboard UI. Built for the T-Deck Plus. |
 | [SigurdOS](https://github.com/hermes-gadget/SigurdOS-tdeck) | 1.0.0 | 2.7 MB | MeshCore | Standalone MeshCore messenger with a touch launcher UI (beta). |
+| [Wadamesh](https://github.com/ALLFATHER-BV/wadamesh) | beta_109 | 3.7 MB | MeshCore | MeshCore messenger with touch UI, maps from SD card or WiFi, and Lua apps. |
 | [Meshtastic (MUI)](https://github.com/meshtastic/firmware) | 2.8.3 | 3.9 MB | Meshtastic | Off-grid LoRa mesh messenger with touch UI. |
 | [Meshtastic (text UI)](https://github.com/meshtastic/firmware) | 2.8.3 | 2.3 MB | Meshtastic | Off-grid LoRa mesh messenger, classic text screens. |
 | [RNode](https://github.com/markqvist/RNode_Firmware) | 1.86 | 1.3 MB | Reticulum | Reticulum LoRa modem (RNode) with status display. |
