@@ -5,7 +5,7 @@ Built after `spec.odt`. Works on the T-Deck and T-Deck Plus.
 
 <img src="https://raw.githubusercontent.com/wiki/steitec/t-boot/images/dashboard.png" alt="Dashboard" width="320">
 
-**Install from the browser: [Web flasher](https://steitec.github.io/t-boot/)** · **Documentation with screenshots: [Wiki](https://github.com/steitec/t-boot/wiki)**
+**Install from the browser: [Web flasher](https://steitec.github.io/t-boot/)** · **Documentation with screenshots: [Wiki](https://github.com/steitec/t-boot/wiki)** · **[Changelog](CHANGELOG.md)**
 
 ## Install without building
 
