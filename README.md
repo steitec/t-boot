@@ -54,6 +54,7 @@ These firmwares can be installed over WiFi from T-Boot's catalog
 | [MeshCore Companion (BLE)](https://github.com/meshcore-dev/MeshCore) | 1.19.0 | 1.2 MB | MeshCore | MeshCore radio for the MeshCore phone app over Bluetooth. |
 | [MeshCore Companion (USB)](https://github.com/meshcore-dev/MeshCore) | 1.19.0 | 643 KB | MeshCore | MeshCore radio for the MeshCore app over USB serial. |
 | [MeshCore Repeater](https://github.com/meshcore-dev/MeshCore) | 1.19.0 | 1.1 MB | MeshCore | Turns the T-Deck into a MeshCore repeater. |
+| [MeshCoreTerm](https://github.com/dabeani/meshcoreterm) | 0.9.16 | 3.2 MB | MeshCore | Retro terminal-style MeshCore messenger with offline maps and a WebUI. Built for the T-Deck Plus. |
 | [Saitama](https://github.com/868meshbot/Saitama) | 1.6.6 | 2.6 MB | MeshCore | Standalone MeshCore messenger with keyboard UI. Built for the T-Deck Plus. |
 | [SigurdOS](https://github.com/hermes-gadget/SigurdOS-tdeck) | 1.0.0 | 2.7 MB | MeshCore | Standalone MeshCore messenger with a touch launcher UI (beta). |
 | [Meshtastic (MUI)](https://github.com/meshtastic/firmware) | 2.8.3 | 3.9 MB | Meshtastic | Off-grid LoRa mesh messenger with touch UI. |
