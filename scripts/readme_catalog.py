@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Writes the catalog list into README.md, between the CATALOG markers.
+"""Writes the catalog list into Markdown files, between the CATALOG markers.
 
 Reads catalog.json from the local clone of steitec/t-boot-catalog (default ~/t-boot-catalog)
-or, with --url, from the web. Run it after scripts/catalog_add.py and commit README.md.
+or, with --url, from the web. Updates README.md unless files are given; the workflow
+.github/workflows/wiki-catalog.yml uses it to update the wiki page Online-Catalog.md.
+Run it after scripts/catalog_add.py and commit README.md.
 
-  scripts/readme_catalog.py [--catalog ~/t-boot-catalog/catalog.json | --url URL]
+  scripts/readme_catalog.py [--catalog ~/t-boot-catalog/catalog.json | --url URL] [FILE ...]
 """
 import argparse
 import json
@@ -54,6 +56,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--catalog", default=os.path.expanduser("~/t-boot-catalog/catalog.json"))
     ap.add_argument("--url")
+    ap.add_argument("files", nargs="*", help="Markdown files to update (default: README.md)")
     a = ap.parse_args()
     if a.url:
         with urllib.request.urlopen(a.url) as r:
@@ -61,16 +64,16 @@ def main():
     else:
         with open(a.catalog) as fh:
             cat = json.load(fh)
-    path = os.path.join(ROOT, "README.md")
-    with open(path) as fh:
-        readme = fh.read()
-    if BEGIN not in readme or END not in readme:
-        raise SystemExit(f"README.md has no {BEGIN} ... {END} markers")
-    new = re.sub(re.escape(BEGIN) + ".*?" + re.escape(END),
-                 lambda m: f"{BEGIN}\n{table(cat['firmwares'])}\n{END}", readme, flags=re.S)
-    with open(path, "w") as fh:
-        fh.write(new)
-    print(f"README.md: {len(cat['firmwares'])} firmwares")
+    for path in a.files or [os.path.join(ROOT, "README.md")]:
+        with open(path) as fh:
+            text = fh.read()
+        if BEGIN not in text or END not in text:
+            raise SystemExit(f"{path} has no {BEGIN} ... {END} markers")
+        new = re.sub(re.escape(BEGIN) + ".*?" + re.escape(END),
+                     lambda m: f"{BEGIN}\n{table(cat['firmwares'])}\n{END}", text, flags=re.S)
+        with open(path, "w") as fh:
+            fh.write(new)
+        print(f"{os.path.basename(path)}: {len(cat['firmwares'])} firmwares")
 
 
 if __name__ == "__main__":
