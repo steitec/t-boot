@@ -31,6 +31,7 @@ void setup() {
     // "Hold a key" while the splash is visible keeps us in the launcher.
     String heldWhat;
     const bool stay = Input::anyKeyHeld(BOOT_HOLD_CHECK_MS, &heldWhat);
+    if (stay) UIManager::splashStatus("Key detected - staying in launcher");
 
     if (!LittleFSManager::begin()) Serial.println("[tboot] LittleFS mount failed");
     SlotStorage::ensureLayout();
