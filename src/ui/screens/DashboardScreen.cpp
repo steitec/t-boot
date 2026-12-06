@@ -67,7 +67,11 @@ void tileClicked(lv_event_t* e) {
     if (BootManager::info(slot).valid) DashboardScreen::launchSlot(slot);
     else UIManager::show(ScreenId::Catalog);
 }
-void tileLongPressed(lv_event_t* e) { contextMenu(slotOf(e)); }
+void tileLongPressed(lv_event_t* e) {
+    // The release of the held key would otherwise click the menu's first item.
+    lv_indev_wait_release(lv_indev_active());
+    contextMenu(slotOf(e));
+}
 
 lv_obj_t* makeTile(lv_obj_t* parent, int slot) {
     SlotInfo s = BootManager::info(slot);

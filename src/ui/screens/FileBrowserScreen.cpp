@@ -147,6 +147,8 @@ void entryClicked(lv_event_t* e) {
 }
 
 void entryLongPressed(lv_event_t* e) {
+    // The release of the held key would otherwise click the menu's first item.
+    lv_indev_wait_release(lv_indev_active());
     const int i = indexOf(e);
     if (i >= 0) openMenu(entries[i]);
 }
