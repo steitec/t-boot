@@ -204,6 +204,14 @@ lv_obj_t* busy(const String& text) {
     return d;
 }
 
+void busyText(lv_obj_t* dialog, const String& text) {
+    if (!dialog) return;
+    lv_obj_t* l = lv_obj_get_child(lv_msgbox_get_content(dialog), 1);  // spinner, label
+    if (!l) return;
+    lv_label_set_text(l, text.c_str());
+    lv_refr_now(nullptr);  // the caller blocks, so draw now
+}
+
 void close(lv_obj_t* dialog) {
     if (dialog) finish(dialog, -1);
 }

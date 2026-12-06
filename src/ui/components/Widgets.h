@@ -30,6 +30,7 @@ void list(const String& title, const std::vector<String>& items, IndexCb cb);
 void textInput(const String& title, const String& placeholder, bool password, TextCb cb);
 // Non-interactive overlay, close with Dialogs::close(handle).
 lv_obj_t* busy(const String& text);
+void busyText(lv_obj_t* dialog, const String& text);  // updates a busy() dialog and redraws
 void close(lv_obj_t* dialog);
 // Close every open dialog without invoking callbacks (screen change).
 void closeAll();
