@@ -1,5 +1,13 @@
 # T-Boot – dual boot for the LilyGO T-Deck
 
+[![Release](https://img.shields.io/github/v/release/steitec/t-boot?sort=semver)](https://github.com/steitec/t-boot/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/steitec/t-boot/total)](https://github.com/steitec/t-boot/releases)
+[![License](https://img.shields.io/github/license/steitec/t-boot)](LICENSE)
+[![Hardware](https://img.shields.io/badge/hardware-LilyGO%20T--Deck%20%2F%20Plus-blue)](https://lilygo.cc/products/t-deck)
+[![ESP32-S3](https://img.shields.io/badge/chip-ESP32--S3-orange)](https://www.espressif.com/en/products/socs/esp32-s3)
+[![Web flasher](https://img.shields.io/badge/install-web%20flasher-teal)](https://steitec.github.io/t-boot/)
+[![Wiki](https://img.shields.io/badge/docs-wiki-informational)](https://github.com/steitec/t-boot/wiki)
+
 T-Boot is a launcher for the **LilyGO T-Deck** and **T-Deck Plus**. It keeps **two firmwares installed at the same
 time**, for example Meshtastic and a tool or a game, and switches between them with one click. New firmwares come
 from an **online catalog** or the SD card, and unmodified firmwares run as they are.
