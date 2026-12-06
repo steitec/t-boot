@@ -4,6 +4,11 @@ T-Boot uses [semantic versioning](https://semver.org/). Releases are git tags `v
 the version from `git describe` (see `scripts/tboot_version.py`), so builds between releases show e.g.
 `0.1.0-3-gabc1234`.
 
+## 0.1.4 – 2026-12-06
+
+- Serial console: `next [n]`, `prev [n]`, `enter` and `esc` press keys as the trackball does, so the UI can be
+  driven over USB (scripted screenshots, tests). They also cancel the auto-boot countdown.
+
 ## 0.1.3 – 2026-12-06
 
 - SD card browser: shows all files, not only firmware images. A file or a long press on any entry opens a menu
