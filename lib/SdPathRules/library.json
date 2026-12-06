@@ -1,0 +1,7 @@
+{
+  "name": "SdPathRules",
+  "version": "1.0.0",
+  "description": "Path rules of the SD browser: protected T-Boot folder, valid move targets (no Arduino dependency)",
+  "frameworks": "*",
+  "platforms": "*"
+}
