@@ -5,6 +5,7 @@
 #include "app/Settings.h"
 #include "net/CatalogClient.h"
 #include "components/Widgets.h"
+#include "hardware/Input.h"
 
 namespace {
 String line;
@@ -44,6 +45,13 @@ void run(const String& cmd) {
         Settings::darkTheme = !Settings::darkTheme;
         UIManager::applyTheme();
         UIManager::show(ScreenId::Dashboard);
+    } else if (cmd == "enter") {
+        Input::injectKey(LV_KEY_ENTER);
+    } else if (cmd == "esc") {
+        Input::injectKey(LV_KEY_ESC);
+    } else if (cmd.startsWith("next") || cmd.startsWith("prev")) {
+        int n = cmd.length() > 5 ? cmd.substring(5).toInt() : 1;
+        for (int i = 0; i < n; ++i) Input::injectKey(cmd[0] == 'n' ? LV_KEY_NEXT : LV_KEY_PREV);
     }
 }
 }  // namespace

@@ -194,6 +194,8 @@ void attachLvgl(lv_group_t* group) {
     lv_indev_set_group(keyIndev, group);
 }
 
+void injectKey(uint32_t key) { pushKey(key); }
+
 void setGroup(lv_group_t* group) {
     if (keyIndev) lv_indev_set_group(keyIndev, group);
 }

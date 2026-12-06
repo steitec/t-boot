@@ -7,6 +7,7 @@
 //   refresh     reloads the online catalog
 //   splash      shows the boot screen (back with show 0)
 //   theme       toggles dark/light for this session (not saved)
+//   next [n] / prev [n] / enter / esc   key presses as from the trackball (focus, click, back)
 namespace DebugConsole {
 void poll();
 }

@@ -13,4 +13,6 @@ void setGroup(lv_group_t* group);
 bool anyKeyHeld(uint32_t windowMs, String* what = nullptr);
 // Increments on every user interaction (touch, key, trackball).
 uint32_t activityCounter();
+// Queues an LVGL key as if it came from the keyboard/trackball (serial console).
+void injectKey(uint32_t key);
 }
