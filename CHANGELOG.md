@@ -4,6 +4,16 @@ T-Boot uses [semantic versioning](https://semver.org/). Releases are git tags `v
 the version from `git describe` (see `scripts/tboot_version.py`), so builds between releases show e.g.
 `0.1.0-3-gabc1234`.
 
+## 0.1.3 – 2026-12-06
+
+- SD card browser: shows all files, not only firmware images. A file or a long press on any entry opens a menu
+  to install (`.bin`), move or delete it. Folders are deleted with everything in them after a confirmation, with
+  a running count. Move works by picking an entry and pasting it in the target folder.
+- The `/tboot` folder with the slot backups is protected: nothing in it can be moved, deleted or installed from
+  the browser.
+- Boot screen: a held key is confirmed with "Key detected - staying in launcher".
+- Long press on a slot tile no longer selects the first menu entry when the trackball is released.
+
 ## 0.1.2 – 2026-12-05
 
 - Catalog: the cached list is updated in the background when the catalog opens with WiFi, so new firmwares and
