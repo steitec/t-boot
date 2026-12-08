@@ -1,9 +1,9 @@
 {
   "name": "T-Boot",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "new_install_prompt_erase": false,
   "new_install_improv_wait_time": 0,
   "builds": [
-    { "chipFamily": "ESP32-S3", "parts": [ { "path": "t-boot-v0.1.4-full.bin", "offset": 0 } ] }
+    { "chipFamily": "ESP32-S3", "parts": [ { "path": "t-boot-v0.1.5-full.bin", "offset": 0 } ] }
   ]
 }
