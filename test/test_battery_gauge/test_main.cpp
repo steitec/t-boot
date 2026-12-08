@@ -112,6 +112,25 @@ void gauge_restarts_after_charging_ends() {
     TEST_ASSERT_EQUAL(80, g.percent());
 }
 
+void gauge_usb_unplug_ends_charging_at_once() {
+    Gauge g;
+    for (int i = 0; i < 30; ++i) g.addSample(4250, true);
+    g.addSample(4190, false);  // freshly charged battery still above the charge threshold
+    TEST_ASSERT_FALSE(g.charging());
+    TEST_ASSERT_EQUAL(100, g.percent());
+    for (int i = 0; i < 10; ++i) g.addSample(4190, false);
+    TEST_ASSERT_FALSE(g.charging());
+}
+
+void gauge_charger_without_usb_detected_on_rise() {
+    Gauge g;
+    for (int i = 0; i < 30; ++i) g.addSample(4250, true);
+    g.addSample(4190, false);
+    for (int i = 0; i < 30; ++i) g.addSample(4100, false);  // discharged below the threshold
+    for (int i = 0; i < 30; ++i) g.addSample(4220, false);  // power-only charger plugged in
+    TEST_ASSERT_TRUE(g.charging());
+}
+
 int main() {
     UNITY_BEGIN();
     RUN_TEST(curve_clamps_at_ends);
@@ -129,5 +148,7 @@ int main() {
     RUN_TEST(gauge_charging_when_voltage_above_full);
     RUN_TEST(gauge_not_charging_on_battery);
     RUN_TEST(gauge_restarts_after_charging_ends);
+    RUN_TEST(gauge_usb_unplug_ends_charging_at_once);
+    RUN_TEST(gauge_charger_without_usb_detected_on_rise);
     return UNITY_END();
 }

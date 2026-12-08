@@ -18,6 +18,8 @@ public:
 private:
     bool valid_ = false;
     bool charging_ = false;
+    bool usb_ = false;           // USB host attached at the last sample
+    bool voltageArmed_ = true;   // voltage above the threshold may signal a charger
     float filtered_ = 0;
     int shown_ = 0;
 };

@@ -40,16 +40,28 @@ int percentFromMv(int mv) {
 }
 
 void Gauge::addSample(int mv, bool usbPlugged) {
+    const bool usbUnplugged = usb_ && !usbPlugged;
+    usb_ = usbPlugged;
+    if (usbUnplugged) {
+        // The charger is gone for sure. A freshly charged battery stays above the
+        // charge threshold for a while, so the voltage must not count as charging
+        // until it has been below the threshold once.
+        voltageArmed_ = false;
+        valid_ = false;
+    }
+
     if (!valid_) {
         valid_ = true;
         filtered_ = static_cast<float>(mv);
+        if (mv < kChargeMv) voltageArmed_ = true;
+        charging_ = usbPlugged || (voltageArmed_ && mv >= kChargeMv);
         shown_ = percentFromMv(mv);
-        charging_ = usbPlugged || mv >= kChargeMv;
         return;
     }
 
     filtered_ += kAlpha * (static_cast<float>(mv) - filtered_);
-    const bool nowCharging = usbPlugged || filtered_ >= kChargeMv;
+    if (filtered_ < kChargeMv) voltageArmed_ = true;
+    const bool nowCharging = usbPlugged || (voltageArmed_ && filtered_ >= kChargeMv);
 
     if (charging_ && !nowCharging) {
         // Charger removed: the filtered voltage is inflated by the charge current
