@@ -4,7 +4,7 @@ T-Boot uses [semantic versioning](https://semver.org/). Releases are git tags `v
 the version from `git describe` (see `scripts/tboot_version.py`), so builds between releases show e.g.
 `0.1.0-3-gabc1234`.
 
-## Unreleased
+## 0.1.5 – 2026-12-08
 
 - Battery display: the percentage follows a LiPo discharge curve instead of a straight line, so it no longer drops
   fast at first, stalls in the middle and collapses at the end. Readings are smoothed over ~12 s and the value only
