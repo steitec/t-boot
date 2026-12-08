@@ -5,7 +5,9 @@
 #include "app/Settings.h"
 #include "net/CatalogClient.h"
 #include "components/Widgets.h"
+#include "config.h"
 #include "hardware/Input.h"
+#include "hardware/Power.h"
 
 namespace {
 String line;
@@ -45,6 +47,13 @@ void run(const String& cmd) {
         Settings::darkTheme = !Settings::darkTheme;
         UIManager::applyTheme();
         UIManager::show(ScreenId::Dashboard);
+    } else if (cmd == "bat") {
+        // Battery diagnostics. With USB attached the ADC sees the USB supply, not the battery.
+        const uint32_t pin = Power::pinMv();
+        Serial.printf("\nBAT pin=%u mV divider=%.3f battery=%u mV filtered=%d mV percent=%d charging=%d usb=%d\n",
+                      static_cast<unsigned>(pin), static_cast<double>(BAT_DIVIDER),
+                      static_cast<unsigned>(pin * BAT_DIVIDER), Power::filteredMv(), Power::batteryPercent(),
+                      Power::charging() ? 1 : 0, HWCDC::isPlugged() ? 1 : 0);
     } else if (cmd == "enter") {
         Input::injectKey(LV_KEY_ENTER);
     } else if (cmd == "esc") {

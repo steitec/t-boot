@@ -3,6 +3,7 @@
 #include "Screens.h"
 #include "app/Settings.h"
 #include "config.h"
+#include "hardware/Power.h"
 #include "net/WiFiManager.h"
 #include "storage/LittleFSManager.h"
 #include "storage/SlotStorage.h"
@@ -161,9 +162,12 @@ lv_obj_t* create() {
     lv_obj_set_style_text_font(about, &lv_font_montserrat_12, 0);
     lv_obj_set_style_text_color(about, p.muted, 0);
     const esp_partition_t* running = esp_ota_get_running_partition();
-    lv_label_set_text_fmt(about, "%s %s\nRunning from: %s\nHeap free: %u KB   PSRAM free: %u KB", TBOOT_NAME, TBOOT_VERSION,
-                          running ? running->label : "?", static_cast<unsigned>(ESP.getFreeHeap() / 1024),
-                          static_cast<unsigned>(ESP.getFreePsram() / 1024));
+    const uint32_t pinMv = Power::pinMv();  // battery voltage for calibration, see BAT_DIVIDER
+    lv_label_set_text_fmt(about, "%s %s\nRunning from: %s\nHeap free: %u KB   PSRAM free: %u KB\nBattery: %u mV (ADC pin %u mV)",
+                          TBOOT_NAME, TBOOT_VERSION, running ? running->label : "?",
+                          static_cast<unsigned>(ESP.getFreeHeap() / 1024),
+                          static_cast<unsigned>(ESP.getFreePsram() / 1024),
+                          static_cast<unsigned>(pinMv * BAT_DIVIDER), static_cast<unsigned>(pinMv));
     r = row(scr, nullptr);
     Ui::button(r, LV_SYMBOL_REFRESH " Reboot", rebootCb);
 

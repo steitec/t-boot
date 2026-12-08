@@ -4,6 +4,13 @@ T-Boot uses [semantic versioning](https://semver.org/). Releases are git tags `v
 the version from `git describe` (see `scripts/tboot_version.py`), so builds between releases show e.g.
 `0.1.0-3-gabc1234`.
 
+## Unreleased
+
+- Settings > About shows the battery voltage and the raw ADC pin voltage, for calibrating `BAT_DIVIDER` with a
+  multimeter (on battery: with USB attached the ADC sees the USB supply).
+- Serial console: `bat` prints the battery readings (pin and battery voltage, smoothed voltage, percent, charging,
+  USB).
+
 ## 0.1.5 – 2026-12-08
 
 - Battery display: the percentage follows a LiPo discharge curve instead of a straight line, so it no longer drops

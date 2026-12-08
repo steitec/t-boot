@@ -47,8 +47,9 @@
 #define TOUCH_RAW_H       320
 
 // --- Battery ---------------------------------------------------------------------
-// Voltage divider on PIN_BAT_ADC. To calibrate a device: measure the
-// battery with a multimeter and set this to 2.0 * (multimeter mV / reported mV).
+// Voltage divider on PIN_BAT_ADC. To calibrate a device: unplug USB (with USB the ADC sees
+// the USB supply, not the battery), open Settings > About, measure the battery with a
+// multimeter at the same time and set this to multimeter mV / ADC pin mV.
 // The discharge curve lives in lib/BatteryGauge.
 #define BAT_DIVIDER       2.0f
 

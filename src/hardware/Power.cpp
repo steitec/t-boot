@@ -15,11 +15,15 @@ void begin() {
     analogReadResolution(12);
 }
 
-uint32_t batteryMv() {
+uint32_t pinMv() {
     uint32_t sum = 0;
     for (int i = 0; i < 16; ++i) sum += analogReadMilliVolts(PIN_BAT_ADC);
-    return static_cast<uint32_t>((sum / 16) * BAT_DIVIDER);
+    return sum / 16;
 }
+
+uint32_t batteryMv() { return static_cast<uint32_t>(pinMv() * BAT_DIVIDER); }
+
+int filteredMv() { return gauge.filteredMv(); }
 
 void sample() { gauge.addSample(static_cast<int>(batteryMv()), HWCDC::isPlugged()); }
 
