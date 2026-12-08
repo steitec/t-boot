@@ -58,7 +58,12 @@ void update() {
     if (!bar) return;
     String t = WiFiManager::timeString();
     lv_label_set_text(lblTime, t.isEmpty() ? "--:--" : t.c_str());
-    lv_label_set_text_fmt(lblRight, "%s  %s %d%%", WiFiManager::connected() ? LV_SYMBOL_WIFI : LV_SYMBOL_CLOSE,
-                          Power::batterySymbol(), Power::batteryPercent());
+    Power::sample();
+    const char* wifi = WiFiManager::connected() ? LV_SYMBOL_WIFI : LV_SYMBOL_CLOSE;
+    // While charging the voltage is pushed up by the charger, so a percentage would be wrong
+    if (Power::charging())
+        lv_label_set_text_fmt(lblRight, "%s  %s", wifi, Power::batterySymbol());
+    else
+        lv_label_set_text_fmt(lblRight, "%s  %s %d%%", wifi, Power::batterySymbol(), Power::batteryPercent());
 }
 }  // namespace StatusBar

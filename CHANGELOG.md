@@ -4,6 +4,15 @@ T-Boot uses [semantic versioning](https://semver.org/). Releases are git tags `v
 the version from `git describe` (see `scripts/tboot_version.py`), so builds between releases show e.g.
 `0.1.0-3-gabc1234`.
 
+## Unreleased
+
+- Battery display: the percentage follows a LiPo discharge curve instead of a straight line, so it no longer drops
+  fast at first, stalls in the middle and collapses at the end. Readings are smoothed over ~12 s and the value only
+  rises by 3 points or more, so WiFi bursts and load changes no longer make it jump. Icon and percentage now come
+  from the same reading.
+- While charging (USB host attached, or battery above full voltage) the status bar shows the charge symbol instead
+  of a percentage that the charger would inflate.
+
 ## 0.1.4 – 2026-12-06
 
 - Serial console: `next [n]`, `prev [n]`, `enter` and `esc` press keys as the trackball does, so the UI can be

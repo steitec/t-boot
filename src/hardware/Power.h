@@ -3,7 +3,9 @@
 
 namespace Power {
 void begin();          // switches on peripheral power rail
-uint32_t batteryMv();  // averaged battery voltage
-int batteryPercent();  // 0..100
+void sample();         // takes one battery reading; call periodically (status bar timer)
+uint32_t batteryMv();  // raw averaged battery voltage (no smoothing)
+int batteryPercent();  // smoothed 0..100, -1 before the first sample
+bool charging();       // USB host attached or voltage above full
 const char* batterySymbol();
 }

@@ -47,9 +47,10 @@
 #define TOUCH_RAW_H       320
 
 // --- Battery ---------------------------------------------------------------------
+// Voltage divider on PIN_BAT_ADC. To calibrate a device: measure the
+// battery with a multimeter and set this to 2.0 * (multimeter mV / reported mV).
+// The discharge curve lives in lib/BatteryGauge.
 #define BAT_DIVIDER       2.0f
-#define BAT_MV_EMPTY      3300
-#define BAT_MV_FULL       4150
 
 // --- Slots / storage -------------------------------------------------------------
 #define SLOT_COUNT        2

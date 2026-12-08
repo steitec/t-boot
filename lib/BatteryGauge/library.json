@@ -1,0 +1,7 @@
+{
+  "name": "BatteryGauge",
+  "version": "1.0.0",
+  "description": "Battery percentage from voltage: LiPo discharge curve, smoothing, hysteresis, charge detection (no Arduino dependency)",
+  "frameworks": "*",
+  "platforms": "*"
+}
