@@ -3,6 +3,7 @@
 #include <LittleFS.h>
 #include <esp_ota_ops.h>
 #include "BootManager.h"
+#include "PowerSave.h"
 #include "Settings.h"
 #include "config.h"
 #include "hardware/Display.h"
@@ -54,6 +55,8 @@ void setup() {
     CatalogClient::loadCache();
     BootManager::identifyFromCatalog(false);
 
+    PowerSave::begin();
+
     const int last = Settings::lastSlot;
     const bool lastValid = last >= 0 && BootManager::info(last).valid;
     Serial.printf("[tboot] boot: reset=%d held=%s autoboot=%d last=%d valid=%d\n", static_cast<int>(esp_reset_reason()),
@@ -69,6 +72,7 @@ void setup() {
 
 void loop() {
     lv_timer_handler();
+    PowerSave::loop();
     WiFiManager::loop();
     DebugConsole::poll();
     delay(5);

@@ -1,12 +1,15 @@
 #include "Settings.h"
 #include <Preferences.h>
 #include "config.h"
+#include <TBootKeyboard.h>
 
 namespace Settings {
 bool autoBoot = true;
 uint8_t autoBootSec = DEFAULT_AUTOBOOT_S;
 bool darkTheme = true;
 int8_t lastSlot = -1;
+uint8_t kbLight = TBOOT_KB_LEVEL_DEFAULT;
+uint8_t sleepMin = TBOOT_SLEEP_DEFAULT_MIN;
 
 void load() {
     Preferences p;
@@ -15,6 +18,8 @@ void load() {
     autoBootSec = p.getUChar("abtime", DEFAULT_AUTOBOOT_S);
     darkTheme = p.getBool("dark", true);
     lastSlot = p.getChar("lastslot", -1);
+    kbLight = tbootSanitizeKbLevel(p.getUChar("kblight", TBOOT_KB_LEVEL_DEFAULT));
+    sleepMin = tbootSanitizeSleepMinutes(p.getUChar("sleep", TBOOT_SLEEP_DEFAULT_MIN));
     const uint8_t version = p.getUChar("cfgver", 1);
     p.end();
     // Settings version 1 stored the old default (auto-boot off) on every slot
@@ -33,6 +38,8 @@ void save() {
     p.putUChar("abtime", autoBootSec);
     p.putBool("dark", darkTheme);
     p.putChar("lastslot", lastSlot);
+    p.putUChar("kblight", kbLight);
+    p.putUChar("sleep", sleepMin);
     p.putUChar("cfgver", 2);
     p.end();
 }

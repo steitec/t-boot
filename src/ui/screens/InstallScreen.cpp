@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include "Screens.h"
 #include "app/BootManager.h"
+#include "app/PowerSave.h"
 #include "config.h"
 #include "installer/FirmwareInstaller.h"
 #include "ui/Theme.h"
@@ -13,7 +14,7 @@ struct State {
     lv_obj_t* msg;
     lv_obj_t* buttons;
     lv_timer_t* timer;
-    bool finished = false;
+    bool finished = false;  // also: the sleep hold was released
 };
 
 void toDashboard(lv_event_t*) {
@@ -41,6 +42,7 @@ void tick(lv_timer_t* t) {
     auto state = FirmwareInstaller::state();
     if (st->finished || state == FirmwareInstaller::State::Running) return;
     st->finished = true;
+    PowerSave::holdAwake(false);  // installed or failed: the T-Deck may sleep again
     lv_obj_remove_flag(st->buttons, LV_OBJ_FLAG_HIDDEN);
     if (state == FirmwareInstaller::State::Done) {
         BootManager::identifyFromCatalog(false);
@@ -84,8 +86,10 @@ lv_obj_t* create() {
     lv_obj_set_flex_align(st->buttons, LV_FLEX_ALIGN_SPACE_EVENLY, LV_FLEX_ALIGN_CENTER, LV_FLEX_ALIGN_CENTER);
     lv_obj_add_flag(st->buttons, LV_OBJ_FLAG_HIDDEN);
 
+    PowerSave::holdAwake(true);  // no sleep while installing
     st->timer = lv_timer_create(tick, 200, st);
     Ui::onDelete(scr, [st]() {
+        if (!st->finished) PowerSave::holdAwake(false);
         lv_timer_delete(st->timer);
         delete st;
     });

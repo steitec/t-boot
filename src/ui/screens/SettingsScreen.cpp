@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include <esp_ota_ops.h>
 #include "Screens.h"
+#include "app/PowerSave.h"
 #include "app/Settings.h"
 #include "config.h"
 #include "hardware/Power.h"
@@ -14,6 +15,7 @@
 
 namespace {
 const uint8_t kTimeouts[] = {3, 5, 10, 20};
+const uint8_t kSleepMinutes[] = {0, 1, 5, 10};
 
 struct State {
     lv_obj_t* wifiLabel;
@@ -78,6 +80,16 @@ void themeCb(lv_event_t* e) {
     Settings::save();
     UIManager::applyTheme();
     UIManager::show(ScreenId::Settings);
+}
+void kbLightCb(lv_event_t* e) {
+    Settings::kbLight = static_cast<uint8_t>(lv_dropdown_get_selected(static_cast<lv_obj_t*>(lv_event_get_target(e))));
+    Settings::save();
+    PowerSave::applySettings();
+}
+void sleepCb(lv_event_t* e) {
+    Settings::sleepMin = kSleepMinutes[lv_dropdown_get_selected(static_cast<lv_obj_t*>(lv_event_get_target(e)))];
+    Settings::save();
+    PowerSave::applySettings();
 }
 void formatCb(lv_event_t*) {
     Dialogs::choice("Format storage?", "Deletes ALL data of all slots, shared files, the catalog cache, the spiffs partition and its backups on the SD card.",
@@ -149,6 +161,25 @@ lv_obj_t* create() {
     lv_obj_set_width(dd, 90);
     lv_dropdown_set_selected(dd, Settings::darkTheme ? 0 : 1);
     lv_obj_add_event_cb(dd, themeCb, LV_EVENT_VALUE_CHANGED, nullptr);
+
+    // Keyboard light and sleep need the T-Keyboard firmware; with the original firmware they are hidden.
+    if (PowerSave::tkeyboard()) {
+        r = row(scr, "Keyboard light");
+        dd = lv_dropdown_create(r);
+        lv_dropdown_set_options(dd, "Off\nLow\nMedium\nHigh");
+        lv_obj_set_width(dd, 90);
+        lv_dropdown_set_selected(dd, Settings::kbLight);
+        lv_obj_add_event_cb(dd, kbLightCb, LV_EVENT_VALUE_CHANGED, nullptr);
+
+        section(scr, LV_SYMBOL_BATTERY_FULL " Power", p.blue);
+        r = row(scr, "Sleep after");
+        dd = lv_dropdown_create(r);
+        lv_dropdown_set_options(dd, "Off\n1 min\n5 min\n10 min");
+        lv_obj_set_width(dd, 90);
+        for (uint32_t i = 0; i < sizeof(kSleepMinutes); ++i)
+            if (kSleepMinutes[i] == Settings::sleepMin) lv_dropdown_set_selected(dd, i);
+        lv_obj_add_event_cb(dd, sleepCb, LV_EVENT_VALUE_CHANGED, nullptr);
+    }
 
     section(scr, LV_SYMBOL_DRIVE " Storage", p.amber);
     lv_obj_t* fs = lv_label_create(scr);

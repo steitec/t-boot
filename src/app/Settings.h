@@ -10,4 +10,6 @@ extern bool autoBoot;        // boot last slot automatically
 extern uint8_t autoBootSec;  // countdown before auto boot
 extern bool darkTheme;
 extern int8_t lastSlot;      // -1 = none
+extern uint8_t kbLight;      // keyboard light level 0 off .. 3 high (T-Keyboard firmware only)
+extern uint8_t sleepMin;     // minutes without input until sleep, 0 = off (T-Keyboard firmware only)
 }

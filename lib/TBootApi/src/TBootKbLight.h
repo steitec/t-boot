@@ -32,6 +32,10 @@ static inline bool tbootKbDetect(TwoWire& wire, uint32_t timeoutMs = 1000) {
     return tbootIsTKeyboardReply(b0, b1);
 }
 
+// Standard (character) mode, 0x04. A slot may have left the keyboard in event mode (0x07), e.g.
+// t-64 before "Back to T-Boot": programs that read characters switch back after tbootKbDetect().
+static inline void tbootKbKeyMode(TwoWire& wire) { tbootKbCommand(wire, 0x04); }
+
 // Keyboard light at `duty` (0 = off). Also sets the ALT+B brightness, so ALT+B toggles to the same level.
 static inline void tbootKbLightWrite(TwoWire& wire, uint8_t duty) {
     if (duty > 30) tbootKbCommand(wire, 0x02, duty);

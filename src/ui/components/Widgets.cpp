@@ -1,4 +1,5 @@
 #include "Widgets.h"
+#include "app/PowerSave.h"
 #include "StatusBar.h"
 #include "ui/Theme.h"
 
@@ -201,6 +202,9 @@ lv_obj_t* busy(const String& text) {
     lv_obj_set_size(sp, 36, 36);
     lv_obj_t* l = lv_label_create(row);
     lv_label_set_text(l, text.c_str());
+    // no sleep while something is in progress; released whenever the dialog goes away
+    PowerSave::holdAwake(true);
+    lv_obj_add_event_cb(d, [](lv_event_t*) { PowerSave::holdAwake(false); }, LV_EVENT_DELETE, nullptr);
     return d;
 }
 

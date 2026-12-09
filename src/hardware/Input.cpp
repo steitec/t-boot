@@ -8,6 +8,22 @@ lv_indev_t* touchIndev = nullptr;
 lv_indev_t* keyIndev = nullptr;
 uint8_t touchAddr = 0;
 volatile uint32_t activity = 0;
+volatile uint32_t lastActivity = 0;  // millis() of the last input
+// Sleep (PowerSave): inputs only wake the T-Deck and never reach LVGL.
+bool asleep = false;
+bool wakeInput = false;
+bool blockClick = false;  // the click that woke: ignored until released
+bool blockTouch = false;  // the touch that woke: ignored until released
+
+void noteActivity() {
+    activity++;
+    lastActivity = millis();
+}
+// An input while asleep: remember it as the wake signal, swallow it.
+void noteWake() {
+    wakeInput = true;
+    lastActivity = millis();
+}
 
 // --- trackball ------------------------------------------------------------
 volatile int16_t tbUp = 0, tbDown = 0, tbLeft = 0, tbRight = 0;
@@ -21,11 +37,15 @@ constexpr int kTrackballStep = 2;  // pulses per navigation step
 uint32_t keyQueue[16];
 uint8_t qHead = 0, qTail = 0;
 void pushKey(uint32_t k) {
+    if (asleep) {
+        noteWake();
+        return;
+    }
     uint8_t next = (qHead + 1) % 16;
     if (next == qTail) return;
     keyQueue[qHead] = k;
     qHead = next;
-    activity++;
+    noteActivity();
 }
 bool popKey(uint32_t& k) {
     if (qHead == qTail) return false;
@@ -59,6 +79,15 @@ void pollSources() {
     noInterrupts();
     int16_t u = tbUp, d = tbDown, l = tbLeft, r = tbRight;
     interrupts();
+    if (asleep) {  // any pulse wakes; the movement itself is dropped
+        if (u || d || l || r) {
+            noInterrupts();
+            tbUp = tbDown = tbLeft = tbRight = 0;
+            interrupts();
+            noteWake();
+        }
+        return;
+    }
     if (u >= kTrackballStep) { pushKey(LV_KEY_PREV); noInterrupts(); tbUp = 0; tbDown = 0; interrupts(); }
     else if (d >= kTrackballStep) { pushKey(LV_KEY_NEXT); noInterrupts(); tbDown = 0; tbUp = 0; interrupts(); }
     else if (l >= kTrackballStep) { pushKey(LV_KEY_PREV); noInterrupts(); tbLeft = 0; tbRight = 0; interrupts(); }
@@ -69,10 +98,24 @@ void keypadRead(lv_indev_t*, lv_indev_data_t* data) {
     static bool queuedPressed = false;
     static uint32_t lastKey = 0;
 
+    const bool click = digitalRead(PIN_TB_PRESS) == LOW;
+    if (click && asleep) {
+        noteWake();
+        blockClick = true;
+    }
+    if (blockClick) {  // the waking click does nothing, not even on release
+        if (!click) blockClick = false;
+        else {
+            data->key = LV_KEY_ENTER;
+            data->state = LV_INDEV_STATE_RELEASED;
+            queuedPressed = false;
+            return;
+        }
+    }
     // Trackball click is a real button: report it as held ENTER so that
     // long-press (context menus) works.
-    if (digitalRead(PIN_TB_PRESS) == LOW) {
-        if (!queuedPressed) activity++;
+    if (click) {
+        if (!queuedPressed) noteActivity();
         data->key = LV_KEY_ENTER;
         data->state = LV_INDEV_STATE_PRESSED;
         lastKey = LV_KEY_ENTER;
@@ -133,6 +176,13 @@ void touchRead(lv_indev_t*, lv_indev_data_t* data) {
     if (!gtRead(0x814E, &status, 1)) return;
     if (!(status & 0x80)) return;
     const uint8_t points = status & 0x0F;
+    if (points > 0 && (asleep || blockTouch)) {  // the waking touch does nothing until released
+        if (asleep) noteWake();
+        blockTouch = true;
+        gtWrite(0x814E, 0);
+        return;
+    }
+    if (points == 0) blockTouch = false;
     if (points > 0) {
         uint8_t p[4];
         if (gtRead(0x8150, p, 4)) {
@@ -157,7 +207,7 @@ void touchRead(lv_indev_t*, lv_indev_data_t* data) {
             data->point.x = lastX;
             data->point.y = lastY;
             data->state = LV_INDEV_STATE_PRESSED;
-            activity++;
+            noteActivity();
         }
     }
     gtWrite(0x814E, 0);
@@ -178,6 +228,7 @@ void begin() {
     attachInterrupt(PIN_TB_LEFT, isrLeft, FALLING);
     attachInterrupt(PIN_TB_RIGHT, isrRight, FALLING);
 
+    lastActivity = millis();
     pinMode(PIN_TOUCH_INT, INPUT);
     if (probe(TOUCH_I2C_ADDR)) touchAddr = TOUCH_I2C_ADDR;
     else if (probe(TOUCH_I2C_ADDR_2)) touchAddr = TOUCH_I2C_ADDR_2;
@@ -218,4 +269,14 @@ bool anyKeyHeld(uint32_t windowMs, String* what) {
 }
 
 uint32_t activityCounter() { return activity; }
+uint32_t lastActivityMs() { return lastActivity; }
+void setAsleep(bool on) {
+    asleep = on;
+    if (on) wakeInput = false;
+}
+bool takeWakeInput() {
+    const bool w = wakeInput;
+    wakeInput = false;
+    return w;
+}
 }  // namespace Input
