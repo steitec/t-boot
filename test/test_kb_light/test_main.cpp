@@ -55,6 +55,13 @@ void next_sleep() {
     TEST_ASSERT_EQUAL_UINT8(10, tbootNextSleepMinutes(7, 1));
 }
 
+void trackball_settles_after_quiet_time() {
+    TEST_ASSERT_FALSE(tbootTrackballSettled(1100, 1000));  // pulses 100 ms ago: still rolling
+    TEST_ASSERT_FALSE(tbootTrackballSettled(1249, 1000));
+    TEST_ASSERT_TRUE(tbootTrackballSettled(1250, 1000));    // quiet for 250 ms
+    TEST_ASSERT_TRUE(tbootTrackballSettled(100, 0xFFFFFF00u));  // millis() wrapped
+}
+
 int main() {
     UNITY_BEGIN();
     RUN_TEST(level_sanitize);
@@ -63,5 +70,6 @@ int main() {
     RUN_TEST(sleep_due);
     RUN_TEST(tkeyboard_reply);
     RUN_TEST(next_sleep);
+    RUN_TEST(trackball_settles_after_quiet_time);
     return UNITY_END();
 }

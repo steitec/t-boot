@@ -2,6 +2,7 @@
 #include <Arduino.h>
 #include <Wire.h>
 #include "config.h"
+#include <TBootKeyboard.h>
 
 namespace {
 lv_indev_t* touchIndev = nullptr;
@@ -14,6 +15,8 @@ bool asleep = false;
 bool wakeInput = false;
 bool blockClick = false;  // the click that woke: ignored until released
 bool blockTouch = false;  // the touch that woke: ignored until released
+bool tbSettling = false;  // after a trackball wake: drop the rest of the roll
+uint32_t tbLastPulse = 0;
 
 void noteActivity() {
     activity++;
@@ -85,8 +88,21 @@ void pollSources() {
             tbUp = tbDown = tbLeft = tbRight = 0;
             interrupts();
             noteWake();
+            tbSettling = true;
+            tbLastPulse = millis();
         }
         return;
+    }
+    if (tbSettling) {
+        if (u || d || l || r) {
+            noInterrupts();
+            tbUp = tbDown = tbLeft = tbRight = 0;
+            interrupts();
+            tbLastPulse = millis();
+            return;
+        }
+        if (!tbootTrackballSettled(millis(), tbLastPulse)) return;
+        tbSettling = false;
     }
     if (u >= kTrackballStep) { pushKey(LV_KEY_PREV); noInterrupts(); tbUp = 0; tbDown = 0; interrupts(); }
     else if (d >= kTrackballStep) { pushKey(LV_KEY_NEXT); noInterrupts(); tbDown = 0; tbUp = 0; interrupts(); }
@@ -116,6 +132,7 @@ void keypadRead(lv_indev_t*, lv_indev_data_t* data) {
     // long-press (context menus) works.
     if (click) {
         if (!queuedPressed) noteActivity();
+        lastActivity = millis();  // a held click is activity: never fall asleep under it
         data->key = LV_KEY_ENTER;
         data->state = LV_INDEV_STATE_PRESSED;
         lastKey = LV_KEY_ENTER;
