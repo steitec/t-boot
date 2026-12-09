@@ -6,6 +6,16 @@ the version from `git describe` (see `scripts/tboot_version.py`), so builds betw
 
 ## Unreleased
 
+- With the [T-Keyboard firmware](https://github.com/steitec/t-keyboard) on the keyboard controller (detected at start): Settings > Display
+  **Keyboard light** (Off / Low / Medium / High, default Medium) and Settings > Power **Sleep after** (Off / 1 / 5 /
+  10 min, default 5). The keyboard is lit at the chosen level; after the sleep time without input the display and
+  the keyboard light go off. The next key, trackball movement, click or touch wakes the T-Deck and does nothing
+  else. No sleep while a firmware is installed or a busy dialog is shown. t-64 and t-SSH follow these settings.
+  ALT+B still switches the light until the next wake.
+- With the original keyboard firmware nothing changes (no new settings, no sleep).
+- The keyboard is switched back to character mode at start, since a slot (t-64) may have left it in event mode.
+- TBootApi 0.2.0: `tbootKbLightLevel()`, `tbootSleepMinutes()`, `TBootKeyboard.h` (levels, duties, idle check),
+  `TBootKbLight.h` (T-Keyboard detection and commands).
 - Settings > About shows the battery voltage and the raw ADC pin voltage, for calibrating `BAT_DIVIDER` with a
   multimeter (on battery: with USB attached the ADC sees the USB supply).
 - Serial console: `bat` prints the battery readings (pin and battery voltage, smoothed voltage, percent, charging,
