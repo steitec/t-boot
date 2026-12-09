@@ -12,7 +12,11 @@ sleep as well. T-Boot gets a sleep mode for this, since it has none yet.
 The settings are made once, in T-Boot. t-64 and t-SSH follow them when they run under T-Boot and
 have no menu items of their own for them.
 
-Everything must keep working with LilyGO's original keyboard firmware, not only with T-Keyboard.
+**Update 2026-12-09 (user decision):** the new behaviour exists only with the T-Keyboard
+firmware. Each program detects it at start (version query `0x08`, answer `0xC3 <version>`). With
+LilyGO's original keyboard firmware everything stays exactly as before: no light control, no new
+settings rows, no sleep in T-Boot and t-SSH, t-64 as in 0.3.0. The original firmware is not tested
+on the device any more. Where this update contradicts older text below, the update wins.
 
 ## Goals
 
@@ -23,7 +27,7 @@ Everything must keep working with LilyGO's original keyboard firmware, not only 
   - awake: keyboard light at the chosen level (dark if "Off"),
   - no input for "Sleep after": display and keyboard light off,
   - waking: display back on, keyboard light back at the chosen level.
-- Works with the original keyboard firmware and with T-Keyboard.
+- With the original keyboard firmware: unchanged behaviour (see the update above).
 - The keyboard light is also switched off when an app powers the T-Deck off (deep sleep), since
   the keyboard controller keeps its power then.
 
@@ -38,7 +42,7 @@ Everything must keep working with LilyGO's original keyboard firmware, not only 
 
 ## Anti-goals
 
-- An app that breaks or behaves differently with the original keyboard firmware.
+- An app that breaks or behaves differently than before with the original keyboard firmware.
 - The first input after waking doing something in the app (e.g. a trackball click that also
   starts a game, a key that is typed into the SSH session).
 - The keyboard light staying on while the display is dark, or after "Power off".
@@ -49,8 +53,8 @@ Everything must keep working with LilyGO's original keyboard firmware, not only 
   else on at that duty), `0x02 <duty>` sets the duty ALT+B uses (only accepted if > 30). Writes
   must end with STOP (T-Keyboard needs it before a read). The original firmware has a known bug
   where `0x01` also consumes the next byte as an `0x02` value; sending `0x01 <duty>` as a write of
-  its own is safe. `0x05`/`0x06` (sleep/wake) exist only in T-Keyboard and are **not** used: `0x01`
-  does the same job on both firmwares.
+  its own is safe. Since the features only run with T-Keyboard (update above), sleep and wake use
+  T-Keyboard's `0x05`/`0x06`; the level is set with `0x02`/`0x01`.
 - **ALT+B cannot be switched off on the keyboard controller.** In key mode (T-Boot, t-SSH,
   Meshtastic) both firmwares toggle the light locally on ALT+B: off, or on at the last `0x01`
   duty (if that is 0, at the `0x02` duty). So ALT+B still toggles the light in T-Boot and t-SSH;
@@ -175,8 +179,8 @@ below.
 
 ### Compatibility
 
-- Only `0x01`/`0x02` are used, so the original keyboard firmware gets the same behaviour, except
-  that ALT+B is handled locally by it (as described above).
+- T-Keyboard is detected with `0x08` at start; without it no keyboard command is sent and no sleep
+  happens (t-64 keeps its 0.3.0 sleep and menu item).
 - An older T-Boot without the new keys: slots fall back to the defaults (Medium, 5 min).
 - A newer slot on an older T-Boot and vice versa keep working; nothing in the existing NVS keys
   changes.
@@ -185,8 +189,7 @@ below.
 
 - Native unit tests for the pure logic: level → duty, value validation/defaults, the idle decision
   (t-64 already has `IdleTimer.h` tests; T-Boot and t-SSH get the equivalent).
-- On the device, each app with T-Keyboard **and** with the original firmware (backup
-  `original-backup.bin`): light at each level, ALT+B, sleep after 1 min, wake by key / trackball /
+- On the device, each app with T-Keyboard (the original firmware is not tested any more): light at each level, ALT+B, sleep after 1 min, wake by key / trackball /
   touch without the input reaching the app, setting "Off", power off (t-64), switching between
   T-Boot and slots.
 
@@ -201,7 +204,7 @@ versions.
 
 - Four levels Off/Low/Medium/High with duties 0/50/127/255; default Medium.
 - "Sleep after" values Off/1/5/10 min, default 5 (as in t-64).
-- `0x01`/`0x02` only, no `0x05`/`0x06`.
+- Level via `0x02`/`0x01`, sleep/wake via `0x05`/`0x06` (T-Keyboard only).
 - t-64 under T-Boot ignores ALT+B; standalone it keeps it.
 - t-64 keeps waking by trackball click only.
 - t-SSH standalone also sleeps, with the defaults.
