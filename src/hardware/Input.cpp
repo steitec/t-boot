@@ -10,19 +10,20 @@ lv_indev_t* keyIndev = nullptr;
 uint8_t touchAddr = 0;
 volatile uint32_t activity = 0;
 volatile uint32_t lastActivity = 0;  // millis() of the last input
-// Sleep (PowerSave): inputs only wake the T-Deck and never reach LVGL.
+// Sleep (PowerSave): only a trackball click wakes the T-Deck; keys, rolling and touch are
+// swallowed while asleep. Nothing of it reaches LVGL.
 bool asleep = false;
 bool wakeInput = false;
 bool blockClick = false;  // the click that woke: ignored until released
-bool blockTouch = false;  // the touch that woke: ignored until released
-bool tbSettling = false;  // after a trackball wake: drop the rest of the roll
+bool blockTouch = false;  // a touch while asleep: ignored until released
+bool tbSettling = false;  // after the waking click: drop any rolling until the trackball is quiet
 uint32_t tbLastPulse = 0;
 
 void noteActivity() {
     activity++;
     lastActivity = millis();
 }
-// An input while asleep: remember it as the wake signal, swallow it.
+// The waking click: remember it as the wake signal.
 void noteWake() {
     wakeInput = true;
     lastActivity = millis();
@@ -40,10 +41,7 @@ constexpr int kTrackballStep = 2;  // pulses per navigation step
 uint32_t keyQueue[16];
 uint8_t qHead = 0, qTail = 0;
 void pushKey(uint32_t k) {
-    if (asleep) {
-        noteWake();
-        return;
-    }
+    if (asleep) return;  // keys do not wake
     uint8_t next = (qHead + 1) % 16;
     if (next == qTail) return;
     keyQueue[qHead] = k;
@@ -82,14 +80,11 @@ void pollSources() {
     noInterrupts();
     int16_t u = tbUp, d = tbDown, l = tbLeft, r = tbRight;
     interrupts();
-    if (asleep) {  // any pulse wakes; the movement itself is dropped
+    if (asleep) {  // rolling does not wake; dropped
         if (u || d || l || r) {
             noInterrupts();
             tbUp = tbDown = tbLeft = tbRight = 0;
             interrupts();
-            noteWake();
-            tbSettling = true;
-            tbLastPulse = millis();
         }
         return;
     }
@@ -118,6 +113,8 @@ void keypadRead(lv_indev_t*, lv_indev_data_t* data) {
     if (click && asleep) {
         noteWake();
         blockClick = true;
+        tbSettling = true;  // a roll while clicking must not move the focus
+        tbLastPulse = millis();
     }
     if (blockClick) {  // the waking click does nothing, not even on release
         if (!click) blockClick = false;
@@ -193,8 +190,7 @@ void touchRead(lv_indev_t*, lv_indev_data_t* data) {
     if (!gtRead(0x814E, &status, 1)) return;
     if (!(status & 0x80)) return;
     const uint8_t points = status & 0x0F;
-    if (points > 0 && (asleep || blockTouch)) {  // the waking touch does nothing until released
-        if (asleep) noteWake();
+    if (points > 0 && (asleep || blockTouch)) {  // touch does not wake; ignored until released
         blockTouch = true;
         gtWrite(0x814E, 0);
         return;

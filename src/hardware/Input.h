@@ -15,8 +15,9 @@ bool anyKeyHeld(uint32_t windowMs, String* what = nullptr);
 uint32_t activityCounter();
 // millis() of the last user interaction (also of the input that woke the T-Deck).
 uint32_t lastActivityMs();
-// Sleep (see PowerSave): while asleep, keys, trackball, click and touch are not passed to LVGL;
-// the first of them sets the wake flag. A click or touch that woke is ignored until released.
+// Sleep (see PowerSave): while asleep, keys, trackball rolling, click and touch are not passed to
+// LVGL; only a trackball click sets the wake flag. That click, a touch begun while asleep and any
+// rolling until the trackball is quiet after the click are ignored.
 void setAsleep(bool asleep);
 bool takeWakeInput();  // returns and clears the wake flag
 // Queues an LVGL key as if it came from the keyboard/trackball (serial console).

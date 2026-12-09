@@ -5,7 +5,7 @@
 // With LilyGO's original firmware nothing is sent and T-Boot never sleeps (as before).
 //
 // Awake: keyboard light at Settings::kbLight. After Settings::sleepMin without input: display and
-// keyboard light off. The next key, trackball movement, click or touch wakes (and does nothing else).
+// keyboard light off. Only a trackball click wakes (and does nothing else).
 namespace PowerSave {
 void begin();          // detects T-Keyboard, switches it to character mode, sets the light
 void loop();           // call from the main loop

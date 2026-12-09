@@ -18,6 +18,11 @@ LilyGO's original keyboard firmware everything stays exactly as before: no light
 settings rows, no sleep in T-Boot and t-SSH, t-64 as in 0.3.0. The original firmware is not tested
 on the device any more. Where this update contradicts older text below, the update wins.
 
+**Update 2026-12-09 after the first device test (user decision):** in all apps **only a trackball
+click wakes** the T-Deck. Keys, trackball rolling and touch are ignored while asleep (rolling while
+clicking had woken T-Boot and the click then started the focused slot). The waking click and any
+rolling until the trackball is quiet after it are swallowed.
+
 ## Goals
 
 - T-Boot settings, section "Display" (or a new "Power" section, builder's choice):
