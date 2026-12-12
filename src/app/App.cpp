@@ -10,7 +10,9 @@
 #include "hardware/Display.h"
 #include "hardware/Input.h"
 #include "hardware/Power.h"
+#include "installer/SelfUpdater.h"
 #include "net/CatalogClient.h"
+#include "net/UpdateCheck.h"
 #include "net/WiFiManager.h"
 #include "storage/LittleFSManager.h"
 #include "storage/SlotStorage.h"
@@ -60,9 +62,11 @@ void setup() {
     // may still point to the last slot. Clear it so that a soft restart of
     // T-Boot itself (reboot button, crash) comes back to T-Boot.
     SelfState::clearOtadata();
+    SelfUpdater::repair([]() { UIManager::splashStatus("Repairing T-Boot - do not switch off..."); });
 
     WiFiManager::begin();
     CatalogClient::loadCache();
+    UpdateCheck::begin();
     BootManager::identifyFromCatalog(false);
 
     PowerSave::begin();
@@ -95,6 +99,7 @@ void loop() {
     lv_timer_handler();
     PowerSave::loop();
     WiFiManager::loop();
+    UpdateCheck::loop();
     DebugConsole::poll();
     if (!confirmed && millis() - readyMs >= kConfirmAfterMs) {
         confirmed = true;

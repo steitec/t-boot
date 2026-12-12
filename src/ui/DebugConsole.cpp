@@ -3,6 +3,8 @@
 #include <lvgl.h>
 #include "UIManager.h"
 #include "app/Settings.h"
+#include "installer/SelfUpdater.h"
+#include "net/UpdateCheck.h"
 #include "net/CatalogClient.h"
 #include "components/Widgets.h"
 #include "config.h"
@@ -54,6 +56,13 @@ void run(const String& cmd) {
                       static_cast<unsigned>(pin), static_cast<double>(BAT_DIVIDER),
                       static_cast<unsigned>(pin * BAT_DIVIDER), Power::filteredMv(), Power::batteryPercent(),
                       Power::charging() ? 1 : 0, HWCDC::isPlugged() ? 1 : 0);
+    } else if (cmd == "update") {
+        Serial.printf("\nUPDATE check %s\n", UpdateCheck::start(true) ? "started" : "not possible");
+    } else if (cmd == "update install") {
+        const bool ok = UpdateCheck::available() && SelfUpdater::start(UpdateCheck::info());
+        Serial.printf("\nUPDATE install %s\n", ok ? "started" : "not possible");
+    } else if (cmd == "update restart") {
+        SelfUpdater::restart();
     } else if (cmd == "enter") {
         Input::injectKey(LV_KEY_ENTER);
     } else if (cmd == "esc") {

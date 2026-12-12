@@ -8,6 +8,7 @@ bool autoBoot = true;
 uint8_t autoBootSec = DEFAULT_AUTOBOOT_S;
 bool darkTheme = true;
 bool wifiOn = true;
+bool updateCheck = true;
 int8_t lastSlot = -1;
 uint8_t kbLight = TBOOT_KB_LEVEL_DEFAULT;
 uint8_t sleepMin = TBOOT_SLEEP_DEFAULT_MIN;
@@ -19,6 +20,7 @@ void load() {
     autoBootSec = p.getUChar("abtime", DEFAULT_AUTOBOOT_S);
     darkTheme = p.getBool("dark", true);
     wifiOn = p.getBool("wifi", true);
+    updateCheck = p.getBool("updchk", true);
     lastSlot = p.getChar("lastslot", -1);
     kbLight = tbootSanitizeKbLevel(p.getUChar("kblight", TBOOT_KB_LEVEL_DEFAULT));
     sleepMin = tbootSanitizeSleepMinutes(p.getUChar("sleep", TBOOT_SLEEP_DEFAULT_MIN));
@@ -40,6 +42,7 @@ void save() {
     p.putUChar("abtime", autoBootSec);
     p.putBool("dark", darkTheme);
     p.putBool("wifi", wifiOn);
+    p.putBool("updchk", updateCheck);
     p.putChar("lastslot", lastSlot);
     p.putUChar("kblight", kbLight);
     p.putUChar("sleep", sleepMin);

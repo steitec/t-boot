@@ -6,7 +6,9 @@
 #include "app/Settings.h"
 #include "config.h"
 #include "installer/FirmwareInstaller.h"
+#include "installer/SelfUpdater.h"
 #include "net/CatalogClient.h"
+#include "net/UpdateCheck.h"
 
 namespace {
 bool timeConfigured = false;
@@ -37,7 +39,8 @@ void stopRadio() {
 
 bool downloading() {
     return CatalogClient::state() == CatalogClient::State::Loading ||
-           FirmwareInstaller::state() == FirmwareInstaller::State::Running;
+           FirmwareInstaller::state() == FirmwareInstaller::State::Running ||
+           SelfUpdater::state() == SelfUpdater::State::Running || UpdateCheck::busy();
 }
 
 void updateRadio() {

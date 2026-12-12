@@ -1,13 +1,12 @@
 #include "FirmwareInstaller.h"
-#include <HTTPClient.h>
 #include <SD.h>
-#include <WiFiClientSecure.h>
 #include <esp_heap_caps.h>
 #include <esp_ota_ops.h>
 #include <mbedtls/sha256.h>
 #include <memory>
 #include "app/BootManager.h"
 #include "hardware/Display.h"
+#include "net/HttpReader.h"
 #include "storage/SlotStorage.h"
 
 namespace {
@@ -30,13 +29,6 @@ constexpr uint32_t kMergedAppOffset = 0x10000;
 constexpr uint32_t kPartTableOffset = 0x8000;
 constexpr size_t kChunk = 4096;
 
-// Abstract byte source (SD file or HTTP stream).
-struct Reader {
-    virtual ~Reader() = default;
-    virtual int read(uint8_t* buf, size_t len) = 0;   // <0 error, 0 EOF
-    virtual uint32_t size() = 0;                      // 0 = unknown
-};
-
 struct SdReader : Reader {
     File f;
     explicit SdReader(const String& path) {
@@ -53,50 +45,6 @@ struct SdReader : Reader {
         return f.read(buf, len);
     }
     uint32_t size() override { return f.size(); }
-};
-
-struct HttpReader : Reader {
-    WiFiClientSecure tls;
-    WiFiClient plain;
-    HTTPClient http;
-    WiFiClient* stream = nullptr;
-    int32_t len = -1;
-    uint32_t got = 0;
-    String error;
-    bool open(const String& url) {
-        http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
-        http.setTimeout(20000);
-        bool ok;
-        if (url.startsWith("https://")) {
-            tls.setInsecure();  // integrity is verified with sha256 below
-            ok = http.begin(tls, url);
-        } else {
-            ok = http.begin(plain, url);
-        }
-        if (!ok) { error = "Invalid URL"; return false; }
-        int code = http.GET();
-        if (code != HTTP_CODE_OK) { error = String("HTTP ") + code; return false; }
-        len = http.getSize();
-        stream = http.getStreamPtr();
-        return true;
-    }
-    ~HttpReader() override { http.end(); }
-    int read(uint8_t* buf, size_t want) override {
-        if (len >= 0 && got >= static_cast<uint32_t>(len)) return 0;
-        uint32_t start = millis();
-        while (true) {
-            size_t avail = stream->available();
-            if (avail) {
-                int n = stream->readBytes(buf, std::min(avail, want));
-                got += n;
-                return n;
-            }
-            if (!http.connected()) return len < 0 ? 0 : -1;
-            if (millis() - start > 20000) return -1;
-            delay(2);
-        }
-    }
-    uint32_t size() override { return len > 0 ? len : 0; }
 };
 
 // Read until buf is full or EOF.

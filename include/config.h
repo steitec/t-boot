@@ -70,6 +70,13 @@
 // JSON format: see docs/catalog.example.json. Maintained with scripts/catalog_add.py.
 #define CATALOG_URL  "https://raw.githubusercontent.com/steitec/t-boot-catalog/main/catalog.json"
 
+// --- T-Boot updates ---------------------------------------------------------------------
+// Signed description of the newest T-Boot, see lib/UpdateInfo and scripts/sign_update.py.
+#ifndef TBOOT_UPDATE_URL
+#define TBOOT_UPDATE_URL  "https://steitec.github.io/t-boot/update.json"
+#endif
+#define UPDATE_CACHE      "/system/update.json"
+
 // --- Time ------------------------------------------------------------------------------
 #define NTP_SERVER   "pool.ntp.org"
 #define TZ_INFO      "CET-1CEST,M3.5.0,M10.5.0/3"
