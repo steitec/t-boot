@@ -4,6 +4,14 @@ T-Boot uses [semantic versioning](https://semver.org/). Releases are git tags `v
 the version from `git describe` (see `scripts/tboot_version.py`), so builds between releases show e.g.
 `0.1.0-3-gabc1234`.
 
+## 0.3.0 – unreleased
+
+- Fixed: the web flasher page for 0.1.0 - 0.2.0 erased the whole flash, although it promised to keep the installed firmwares
+  (fixed on the page on 2026-12-12). After **Update** the T-Deck did not start any more, after **Install** the installed
+  firmwares were gone. If your T-Deck does not start after "Update": run **Install** in the
+  [web flasher](https://steitec.github.io/t-boot/), then install the firmwares again. Erased data cannot be recovered.
+  Updates with esptool were not affected.
+
 ## 0.2.0 – 2026-12-12
 
 - Settings > WiFi: switch **WiFi on** (default on). Off keeps the radio off to save battery; the stored network is
