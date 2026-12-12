@@ -1,6 +1,6 @@
 # T-Boot 0.3.0: größerer NVS und Auto-Update – Design
 
-Stand: 2026-12-12 · Status: Entwurf, noch nicht freigegeben
+Stand: 2026-12-12 · Status: freigegeben
 
 ## Ziel und Warum
 
