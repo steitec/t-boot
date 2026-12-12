@@ -6,6 +6,17 @@ the version from `git describe` (see `scripts/tboot_version.py`), so builds betw
 
 ## 0.3.0 – unreleased
 
+- **T-Boot updates itself over WiFi.** Once per start it looks for a new version and offers it on the dashboard; the
+  slots, their data and the settings are not changed. Updates are signed. T-Boot now has two places in flash: the new
+  version is written next to the running one, and if it does not start three times in a row, T-Boot returns to the old
+  one. Settings > About: switch **Check for updates** (default on) and **Check now**. No data about the device is sent.
+- **More room for settings:** the system NVS grows from 24 KB to 48 KB. It was almost full, then settings could no longer
+  be saved (`0x1105` in the log).
+- `storage` (data of the slots) shrinks from 3.4 MB to 1.9 MB to make room for the second place.
+- **Updating from 0.2.0 or older** needs the web flasher (**Update T-Boot**) or esptool with four files once. WiFi,
+  settings, slots and data are kept; the first start moves them. If more than 1.9 MB are stored, files that do not fit
+  stay on the SD card.
+- New release files `-bootloader.bin`, `-partitions.bin` and `-bootstate.bin`.
 - Fixed: the web flasher page for 0.1.0 - 0.2.0 erased the whole flash, although it promised to keep the installed firmwares
   (fixed on the page on 2026-12-12). After **Update** the T-Deck did not start any more, after **Install** the installed
   firmwares were gone. If your T-Deck does not start after "Update": run **Install** in the

@@ -8,9 +8,18 @@ Building, flashing, releases, partitions, the bootloader, data handling and test
 Download the images from the [latest release](https://github.com/steitec/t-boot/releases/latest):
 
 ```bash
-esptool.py --chip esp32s3 write_flash 0x0 t-boot-<version>-full.bin        # first install (erases WiFi/settings)
-esptool.py --chip esp32s3 write_flash 0x20000 t-boot-<version>-update.bin  # update, keeps everything
+# first install (erases WiFi and settings)
+esptool.py --chip esp32s3 write_flash 0x0 t-boot-<version>-full.bin
+# update, keeps everything, also from 0.2.0 and older
+esptool.py --chip esp32s3 write_flash 0x0 t-boot-<version>-bootloader.bin 0x8000 t-boot-<version>-partitions.bin \
+    0x12000 t-boot-<version>-bootstate.bin 0x20000 t-boot-<version>-update.bin
 ```
+
+Always write all four files: without `bootstate.bin` the T-Deck may keep starting the T-Boot in place 2 (see
+[Updates](#updates-of-t-boot)), without `partitions.bin` a T-Boot from 0.3.0 on runs on the old partition table and asks
+for the update over USB.
+
+Going back to 0.2.0 is only possible with its `full.bin`; WiFi, settings and the data in `storage` are lost.
 
 ## Build & flash
 
@@ -27,6 +36,8 @@ Needs PlatformIO (espressif32 6.9.0, Arduino core 2.0.17). Libraries: LVGL 9.2, 
 - Instead of the Arduino bootloader, the T-Boot bootloader (`bootloader/prebuilt/`) is written to `0x0`.
 - Instead of `boot_app0.bin` (which would land at `0xE000` in the middle of `nvs` and select `ota_0` as boot slot),
   a blank otadata is written to `0xF000` so that the bootloader starts the launcher.
+- A blank sector is written to `0x12000` (first sector of `tbstate`), so that the bootloader starts the T-Boot just
+  flashed even if place 2 was active.
 
 ## Versioning
 
@@ -43,21 +54,39 @@ git tag -a v0.2.0 -m "T-Boot 0.2.0"
 git push origin v0.2.0 && git push nas v0.2.0
 ```
 
-Release images: `scripts/make_release.sh v0.2.0` builds the tag in a temporary worktree and writes
-`t-boot-v0.2.0-full.bin`, `t-boot-v0.2.0-update.bin` and `SHA256SUMS` to `release-v0.2.0/`; then
-`gh release create v0.2.0 release-v0.2.0/* --title "T-Boot 0.2.0" --notes-file …`.
-Then `scripts/publish_web_flasher.sh v0.2.0` updates the [web flasher](https://steitec.github.io/t-boot/) (`gh-pages` branch, page in `web/`).
+Release images: `scripts/make_release.sh v0.3.0` builds the tag in a temporary worktree and writes the images
+(`-full`, `-update`, `-bootloader`, `-partitions`, `-bootstate`) and `SHA256SUMS` to `release-v0.3.0/`; then
+`gh release create v0.3.0 release-v0.3.0/*.bin release-v0.3.0/SHA256SUMS --title "T-Boot 0.3.0" --notes-file …`.
+
+Then `scripts/publish_web_flasher.sh v0.3.0 NOTES` updates the [web flasher](https://steitec.github.io/t-boot/)
+(`gh-pages` branch, page in `web/`) and puts the signed `update.json` next to it. **From then on every T-Boot from 0.3.0
+on offers this version.** `NOTES` is the text T-Boot shows before updating (plain ASCII, about four short lines). The
+script asks for the passphrase of the signing key. With `RELEASE_DIR=… SITE_DIR=…` it builds the site without
+publishing.
 
 ## Partitions (16 MB)
 
 | Partition | Offset | Size | Contents |
 |---|---|---|---|
-| nvs | 0x9000 | 24 KB | system NVS (WiFi, settings, slot metadata) |
+| – | 0x9000 | 24 KB | NVS up to 0.2.0; no longer used, left untouched |
 | otadata | 0xF000 | 8 KB | boot pointer |
-| factory | 0x20000 | 1.5 MB | T-Boot (currently ~87 % used) |
+| phy_init | 0x11000 | 4 KB | radio calibration |
+| tbstate | 0x12000 | 8 KB | records of the bootloader and T-Boot: active place, finished moves |
+| nvs | 0x14000 | 48 KB | system NVS (WiFi, settings, slot metadata) |
+| factory | 0x20000 | 1.5 MB | T-Boot, place 1 (currently ~91 % used) |
 | ota_0/1 | 0x1A0000 / 0x6A0000 | 5 MB each | firmware slots 1–2 |
 | spiffs | 0xBA0000 | 1 MB | LittleFS of the running firmware (e.g. Meshtastic), see [Meshtastic](#meshtastic) |
-| storage | 0xCA0000 | ~3.4 MB | LittleFS: `/system`, `/slot0..1`, `/shared` |
+| storage | 0xCA0000 | ~1.9 MB | LittleFS: `/system`, `/slot0..1`, `/shared` |
+| tboot2 | 0xE80000 | 1.5 MB | T-Boot, place 2 |
+
+This is layout 2, since 0.3.0. Up to 0.2.0 the NVS had 24 KB at `0x9000` and `storage` 3.4 MB; there was no second
+place. The first start after the update moves both:
+
+- The bootloader copies the old NVS to `0x14000` and records it.
+- T-Boot reads the old `storage` (read-only LittleFS, `lib/LfsReadOnly`), packs the files into an archive
+  (`lib/StorageArchive`) in the free part of the flash or on the SD card, formats the smaller partition and unpacks.
+  If the power fails, the next start continues. Files that no longer fit are named in a message, and the complete
+  old contents are then on the SD card.
 
 On 2026-12-04 the partition table changed from 3 slots of 3.5 MB to 2 slots of 5 MB. Coming from the old table:
 `pio run -t upload` writes the new one; installed slots and `storage` are gone afterwards (T-Boot formats `storage`
@@ -68,18 +97,21 @@ The subtype of `storage` is `spiffs` (as the Arduino LittleFS driver expects); i
 ## Project layout
 
 ```
-src/app/        App (flow), BootManager (slots + boot pointer), Settings
+src/app/        App (flow), BootManager (slots + boot pointer), SelfState (places of T-Boot), Settings
 src/ui/         UIManager, Theme (colours), DebugConsole, components/ (status bar, dialogs), screens/
-src/net/        WiFiManager, CatalogClient (JSON catalog + cache)
-src/storage/    LittleFSManager, SlotStorage (isolation), SpiffsVault (spiffs backups)
-src/installer/  FirmwareInstaller (SD/HTTP(S) -> esp_ota_* into a slot)
+src/net/        WiFiManager, CatalogClient (JSON catalog + cache), UpdateCheck, UpdateSignature
+src/storage/    LittleFSManager, SlotStorage (isolation), SpiffsVault (spiffs backups), StorageMigration
+src/installer/  FirmwareInstaller (SD/HTTP(S) -> esp_ota_* into a slot), SelfUpdater (T-Boot into its other place)
 src/hardware/   Display (ST7789 + LVGL), Input (GT911 touch, keyboard, trackball), Power
 lib/TBootApi/   header for firmwares that cooperate with T-Boot
 lib/SpiffsVaultPlan/  decision logic of the spiffs backups (host tests: pio test -e native)
+lib/BootState/  records in tbstate, shared by the bootloader and T-Boot (host tests)
+lib/UpdateInfo/ reads update.json, compares versions (host tests)
+lib/StorageArchive/, lib/LfsReadOnly/  for moving the old storage partition
 bootloader/     own bootloader (ESP-IDF 4.4.7) + ready image in prebuilt/
 examples/slot-test/  small test firmware for the slots (uses TBootApi)
 include/        config.h (pins, URLs, tunables), lv_conf.h
-scripts/        flash adjustments, catalog_add.py, screenshot.py
+scripts/        flash adjustments, catalog_add.py, screenshot.py, sign_update.py, release scripts
 ```
 
 ## Usage
@@ -89,7 +121,8 @@ scripts/        flash adjustments, catalog_add.py, screenshot.py
 - **Catalog:** search + category filter, detail page with changelog and "Slot 1/2".
 - **SD:** pick a `.bin` file → pick a slot → install.
 - **Slots:** usage (flash + data folder), start/replace/delete/clear data.
-- **Settings:** WiFi (on/off, scan + password via the keyboard; also off during sleep), auto-boot + delay, dark/light, format storage.
+- **Settings:** WiFi (on/off, scan + password via the keyboard; also off during sleep), auto-boot + delay, dark/light, format storage,
+  T-Boot updates.
 - Trackball up/left = previous, down/right = next element, click = Enter.
 
 The installer accepts plain app images and merged images (bootloader + partition table + app at `0x10000`); for the
@@ -161,6 +194,34 @@ IDF_PATH=~/esp/esp-idf-v4.4.7 TBOOT_PYTHON=~/esp/venv-idf44/bin/python bootloade
 The compiler comes from PlatformIO (`toolchain-xtensa-esp32s3`, esp-2021r2-patch5 – the same version IDF 4.4
 expects).
 
+## Updates of T-Boot
+
+T-Boot exists twice in flash, place 1 (`factory`) and place 2 (`tboot2`). One is active, the other one is the reserve.
+
+1. **Check:** once per start, as soon as WiFi is connected, T-Boot loads `https://steitec.github.io/t-boot/update.json`
+   (version, size, sha256, URL, notes, signature). No data about the device is sent. Settings → About has a switch for
+   this and *Check now*. A found update is kept in `/system/update.json`, because with auto-boot T-Boot often runs only
+   for a few seconds.
+2. **Signature:** ECDSA P-256 over layout, version, size and sha256. The public key is in `include/update_key.h`. Only
+   newer releases are offered; with another partition layout T-Boot refers to the web flasher.
+3. **Install:** the image is written to the inactive place, its first sector last. sha256 and image format are checked.
+   If anything fails, T-Boot copies itself into that place, so that there is a reserve again. If the power fails while
+   place 1 is being written, the next start repairs it, because `tbootReturnToLauncher()` relies on place 1.
+4. **Trial:** T-Boot appends a "trial" record to `tbstate` and restarts. The bootloader counts the attempts. The new
+   T-Boot confirms itself after its main loop has run for 3 seconds, or before it starts a slot. After three attempts
+   without confirmation, or if the image is damaged, the bootloader returns to the other place.
+
+The slots are not touched. The place's partition has the subtype `test`, so that the OTA functions of other firmwares
+do not write to it.
+
+### Signing key
+
+`scripts/sign_update.py new-key` creates the key once: the private key, protected with a passphrase, in
+`~/.config/t-boot/update-key.pem`, the public key in `include/update_key.h`. The private key never belongs into the
+repository, a GitHub secret or a log. If it is lost or stolen, every device needs one update over USB with a new key.
+
+For tests use an own key and server: `TBOOT_UPDATE_KEY` and `TBOOT_UPDATE_URL` can be set as build flags.
+
 ## Meshtastic
 
 The official Meshtastic firmware runs unmodified, including the graphical MUI. The easiest way is the online
@@ -218,6 +279,11 @@ Tested on a T-Deck on 2026-12-03: start up to the dashboard, display colours, to
 formatting the storage on first start, bootloader and auto-boot (see above), installing from SD card and starting
 the installed firmware. On 2026-12-04 (T-Deck Plus): WiFi connection, loading the online catalog and installing
 from it (Bruce 1.17, merged image from a GitHub release with redirect, sha256 checked) and starting it from slot 2.
+
+On 2026-12-12 (T-Deck Plus, 0.3.0): update from 0.2.0 with the parts of the web flasher, also with resets during both
+moves; updates over WiFi from place 1 to 2 and back; changed image, changed description, lost connection and reset
+during the download; return from a crashing and from a damaged version; install on 0.2.0, on 0.3.0 and on empty
+storage.
 
 Not yet tested on hardware:
 
