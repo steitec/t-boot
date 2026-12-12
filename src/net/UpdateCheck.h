@@ -10,7 +10,7 @@ enum class State { Idle, Checking, Done, Failed };
 
 void begin();            // loads a known update, notices the outcome of the last installation
 void loop();
-bool start(bool manual); // false without WiFi, while checking or on an old partition layout
+bool start(bool manual); // false without WiFi or on an old partition layout
 bool busy();             // a check is running
 State state();
 String error();          // after Failed

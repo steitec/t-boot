@@ -75,6 +75,7 @@
 #ifndef TBOOT_UPDATE_URL
 #define TBOOT_UPDATE_URL  "https://steitec.github.io/t-boot/update.json"
 #endif
+#define WEB_FLASHER_URL   "steitec.github.io/t-boot"  // as shown to the user
 #define UPDATE_CACHE      "/system/update.json"
 
 // --- Time ------------------------------------------------------------------------------

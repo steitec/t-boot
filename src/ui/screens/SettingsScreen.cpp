@@ -111,6 +111,11 @@ void formatCb(lv_event_t*) {
                         Dialogs::message("Storage", ok ? "Storage formatted." : "Format failed.");
                     });
 }
+void updateCheckCb(lv_event_t* e) {
+    Settings::updateCheck = lv_obj_has_state(static_cast<lv_obj_t*>(lv_event_get_target(e)), LV_STATE_CHECKED);
+    Settings::save();
+}
+void checkNowCb(lv_event_t*) { UpdateScreen::checkNow(); }
 void rebootCb(lv_event_t*) { esp_restart(); }
 
 lv_obj_t* section(lv_obj_t* parent, const char* title, lv_color_t color) {
@@ -213,7 +218,12 @@ lv_obj_t* create() {
                           static_cast<unsigned>(ESP.getFreeHeap() / 1024),
                           static_cast<unsigned>(ESP.getFreePsram() / 1024),
                           static_cast<unsigned>(pinMv * BAT_DIVIDER), static_cast<unsigned>(pinMv));
+    r = row(scr, "Check for updates");
+    sw = lv_switch_create(r);
+    if (Settings::updateCheck) lv_obj_add_state(sw, LV_STATE_CHECKED);
+    lv_obj_add_event_cb(sw, updateCheckCb, LV_EVENT_VALUE_CHANGED, nullptr);
     r = row(scr, nullptr);
+    Ui::button(r, LV_SYMBOL_DOWNLOAD " Check now", checkNowCb);
     Ui::button(r, LV_SYMBOL_REFRESH " Reboot", rebootCb);
 
     updateWifi(st);

@@ -128,6 +128,22 @@ lv_obj_t* makeTile(lv_obj_t* parent, int slot) {
     return tile;
 }
 
+// The line below the tiles: normally a hint, a button when T-Boot itself has an update.
+struct HintLine {
+    lv_obj_t* hint;
+    lv_obj_t* button;
+    lv_obj_t* label;
+    lv_timer_t* timer;
+};
+
+void updateHint(lv_timer_t* t) {
+    auto* h = static_cast<HintLine*>(lv_timer_get_user_data(t));
+    const String text = UpdateScreen::hint();
+    if (!text.isEmpty()) lv_label_set_text_fmt(h->label, LV_SYMBOL_DOWNLOAD "  %s", text.c_str());
+    lv_obj_add_flag(text.isEmpty() ? h->button : h->hint, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_remove_flag(text.isEmpty() ? h->hint : h->button, LV_OBJ_FLAG_HIDDEN);
+}
+
 void navCb(lv_event_t* e) {
     UIManager::show(static_cast<ScreenId>(reinterpret_cast<intptr_t>(lv_event_get_user_data(e))));
 }
@@ -155,6 +171,19 @@ lv_obj_t* create() {
     lv_obj_set_style_text_color(hint, Theme::c().muted, 0);
     lv_label_set_text(hint, "Tap/click: start   -   long press: menu");
     lv_obj_set_style_align(hint, LV_ALIGN_CENTER, 0);
+
+    auto* h = new HintLine{hint, Ui::button(scr, "", [](lv_event_t*) { UpdateScreen::open(); }), nullptr, nullptr};
+    h->label = lv_obj_get_child(h->button, 0);
+    lv_obj_set_size(h->button, LV_PCT(100), 26);
+    lv_obj_set_style_pad_ver(h->button, 0, 0);
+    lv_obj_set_style_text_color(h->label, Theme::c().teal, 0);
+    Theme::focusColor(h->button, Theme::c().teal);
+    h->timer = lv_timer_create(updateHint, 500, h);
+    updateHint(h->timer);
+    Ui::onDelete(scr, [h]() {
+        lv_timer_delete(h->timer);
+        delete h;
+    });
 
     lv_obj_t* nav = lv_obj_create(scr);
     lv_obj_remove_style_all(nav);

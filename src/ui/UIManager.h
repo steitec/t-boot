@@ -11,6 +11,7 @@ enum class ScreenId {
     FileBrowser,
     Install,
     AutoBoot,        // param: slot
+    Update,
 };
 
 namespace UIManager {

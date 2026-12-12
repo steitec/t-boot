@@ -1,4 +1,5 @@
 #pragma once
+#include <Arduino.h>
 #include <lvgl.h>
 #include "installer/FirmwareInstaller.h"
 
@@ -13,5 +14,12 @@ lv_obj_t* create();
 void startJob(const FirmwareInstaller::Job& job);
 // Lets the user pick a slot first (job.slot is ignored).
 void chooseSlotAndStart(const FirmwareInstaller::Job& job);
+}
+namespace UpdateScreen {
+lv_obj_t* create();   // progress of SelfUpdater
+String hint();        // text for the dashboard, "" = nothing to do
+void open();          // asks whether to install the update
+void checkNow();
+void showOutcome();   // once after the restart
 }
 namespace AutoBootScreen { lv_obj_t* create(int slot); }

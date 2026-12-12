@@ -131,6 +131,7 @@ std::vector<Entry>&)` mit `struct Entry { std::string path; bool dir; std::vecto
 
 - [ ] Dashboard-Hinweis, Dialog, Fortschritt, Meldungen nach Erfolg und Rückfall; Settings **Check for updates**
   (Standard an) und **Check now**; Hinweis auf den Web-Flasher bei altem Layout. Screenshots prüfen. Commit.
+  Ergänzt: Hinweis auch auf dem Auto-Boot-Bildschirm; nach einem Update einmal Dashboard statt Auto-Boot.
 
 ### Task 9: Release- und Web-Flasher-Skripte
 

@@ -21,6 +21,7 @@
 #include "ui/DebugConsole.h"
 #include "ui/UIManager.h"
 #include "ui/components/Widgets.h"
+#include "ui/screens/Screens.h"
 
 namespace {
 constexpr uint32_t kConfirmAfterMs = 3000;  // the main loop ran that long: this T-Boot works
@@ -76,7 +77,9 @@ void setup() {
     Serial.printf("[tboot] boot: reset=%d held=%s autoboot=%d last=%d valid=%d\n", static_cast<int>(esp_reset_reason()),
                   stay ? heldWhat.c_str() : "no", Settings::autoBoot, last, lastValid);
     const bool storageOk = moved == StorageMigration::Result::Done;
-    if (!stay && Settings::autoBoot && lastValid && storageOk)
+    // After an update the dashboard shows how it went.
+    const bool updated = !UpdateCheck::installed().isEmpty() || !UpdateCheck::failed().isEmpty();
+    if (!stay && Settings::autoBoot && lastValid && storageOk && !updated)
         UIManager::show(ScreenId::AutoBoot, last);
     else
         UIManager::show(ScreenId::Dashboard);
@@ -88,6 +91,8 @@ void setup() {
                                               ". A copy is on the SD card in /tboot/storage-backup-old.bin.");
     else if (moved == StorageMigration::Result::Failed)
         Dialogs::message("Storage not moved", moveDetail + ". Restart T-Boot to try again.");
+
+    UpdateScreen::showOutcome();
 
     readyMs = millis();
     Serial.printf("[tboot] place %d, layout %d\n", SelfState::place(), SelfState::layoutOk() ? 2 : 1);

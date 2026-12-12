@@ -68,6 +68,9 @@ def sign(a):
         sys.exit("not a T-Boot image, or too large")
     if a.version.encode() not in image:
         sys.exit(f"the image does not contain version {a.version}")
+    notes = open(a.notes_file, encoding="utf-8").read().strip() if a.notes_file else ""
+    if not notes.isascii():
+        sys.exit("the notes must be plain ASCII, the display font has nothing else")
     sha = hashlib.sha256(image).hexdigest()
     text = signed_text(LAYOUT, a.version, len(image), sha)
     with tempfile.TemporaryDirectory() as d:
@@ -81,7 +84,7 @@ def sign(a):
     if not ok:
         sys.exit(f"the key does not match {a.header}")
     info = {"layout": LAYOUT, "version": a.version, "size": len(image), "sha256": sha, "url": a.url,
-            "notes": open(a.notes_file).read().strip() if a.notes_file else "",
+            "notes": notes,
             "signature": base64.b64encode(signature).decode()}
     with open(a.out, "w") as f:
         json.dump(info, f, indent=2)

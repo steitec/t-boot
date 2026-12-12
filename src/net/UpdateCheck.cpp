@@ -130,7 +130,11 @@ void loop() {
 }
 
 bool start(bool manual) {
-    if (st == State::Checking || !SelfState::layoutOk() || !WiFiManager::connected()) return false;
+    if (st == State::Checking) {
+        manualCheck |= manual;  // the running check answers the request
+        return manual;
+    }
+    if (!SelfState::layoutOk() || !WiFiManager::connected()) return false;
     checkedThisStart = true;
     manualCheck = manual;
     answer = taskError = err = "";

@@ -81,6 +81,7 @@ void show(ScreenId id, int param) {
         case ScreenId::FileBrowser: scr = FileBrowserScreen::create(); break;
         case ScreenId::Install: scr = InstallScreen::create(); break;
         case ScreenId::AutoBoot: scr = AutoBootScreen::create(param); break;
+        case ScreenId::Update: scr = UpdateScreen::create(); break;
     }
     if (scr) lv_screen_load_anim(scr, LV_SCR_LOAD_ANIM_FADE_IN, 120, 0, true);
 }

@@ -57,6 +57,13 @@ lv_obj_t* create(int slot) {
 
     lv_obj_t* b = Ui::button(scr, LV_SYMBOL_HOME " Stay in T-Boot", cancel);
     lv_group_focus_obj(b);
+    const String update = UpdateScreen::hint();
+    if (!update.isEmpty()) {
+        lv_obj_t* u = lv_label_create(scr);
+        lv_label_set_text_fmt(u, LV_SYMBOL_DOWNLOAD " %s", update.c_str());
+        lv_obj_set_style_text_font(u, &lv_font_montserrat_12, 0);
+        lv_obj_set_style_text_color(u, Theme::c().teal, 0);
+    }
 
     st->timer = lv_timer_create(tick, 100, st);
     Ui::onDelete(scr, [st]() {
