@@ -1,10 +1,15 @@
-# T-Boot partition table for 16 MB flash
+# T-Boot partition table for 16 MB flash (layout 2, since 0.3.0)
+# 0x9000-0xEFFF held the NVS up to 0.2.0. The bootloader copies it to "nvs" once; the original stays there unused.
+# "tbstate": records of the bootloader and T-Boot, see lib/BootState. "tboot2": second place of T-Boot for updates;
+# subtype test, because the OTA functions of other firmwares only write to ota_x.
 # Name,    Type, SubType,  Offset,   Size,     Flags
-nvs,       data, nvs,      0x9000,   0x6000,
 otadata,   data, ota,      0xf000,   0x2000,
 phy_init,  data, phy,      0x11000,  0x1000,
+tbstate,   data, 0x40,     0x12000,  0x2000,
+nvs,       data, nvs,      0x14000,  0xC000,
 factory,   app,  factory,  0x20000,  0x180000,
 ota_0,     app,  ota_0,    0x1A0000, 0x500000,
 ota_1,     app,  ota_1,    0x6A0000, 0x500000,
 spiffs,    data, spiffs,   0xBA0000, 0x100000,
-storage,   data, spiffs,   0xCA0000, 0x360000,
+storage,   data, spiffs,   0xCA0000, 0x1E0000,
+tboot2,    app,  test,     0xE80000, 0x180000,

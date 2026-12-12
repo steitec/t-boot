@@ -66,7 +66,9 @@ Test `test/test_boot_state/test_main.cpp`. Reines C99, kein malloc.
   wirklich T-Boot gestartet wird, nicht beim Neustart eines Slots.
 - [ ] Image des Platzes mit `esp_image_verify` prüfen, sonst den anderen; dann `bs.factory`/`bs.test` setzen.
 - [ ] `tboot_flash.py` schreibt zusätzlich einen leeren Sektor nach 0x12000.
-- [ ] Bauen, Größe unter 32 KB. Gerät: erst kompletten Flash sichern, dann flashen. WLAN und Einstellungen bleiben,
+- [ ] Bauen, Größe unter 32 KB, Commit. **Noch nicht aufs Gerät:** Ohne Task 5 würde T-Boot den verkleinerten Storage
+  formatieren.
+- [ ] Nach Task 5, Gerät: erst kompletten Flash sichern, dann flashen. WLAN und Einstellungen bleiben,
   `0x1105` ist weg, t-64 startet. Reset während des Umzugs. Commit.
 
 ### Task 3: T-Boot kennt seinen Platz (`src/app/SelfState`)
@@ -77,7 +79,7 @@ Test `test/test_boot_state/test_main.cpp`. Reines C99, kein malloc.
 
 - [ ] `App::setup` nutzt `clearOtadata()` statt `esp_ota_set_boot_partition(factory)`; `App::loop` bestätigt nach 3 s,
   `BootManager::launch` vorher. `startTrial` schreibt Sektor 0 neu, wenn weniger als 8 Einträge frei sind.
-- [ ] Gerät: T-Boot von Hand nach Platz 2 flashen und TRIAL setzen → startet und bestätigt; Testbuild mit `abort()` →
+- [ ] Nach Task 5, Gerät: T-Boot von Hand nach Platz 2 flashen und TRIAL setzen → startet und bestätigt; Testbuild mit `abort()` →
   nach 3 Versuchen zurück; aus t-64 zurück zu Platz 2. Commit.
 
 ### Task 4: Archiv und Platzsuche (`lib/StorageArchive`)

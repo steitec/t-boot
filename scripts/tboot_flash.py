@@ -7,6 +7,9 @@
 #    lies inside "nvs" and boot_app0 would select ota_0 as boot slot.
 #  * T-Boot needs a blank otadata at 0xF000 so the bootloader starts the
 #    factory partition (the launcher).
+#  * The first sector of "tbstate" is blanked, so that the freshly flashed
+#    T-Boot in "factory" starts even if "tboot2" was active. Its second sector
+#    (finished migrations) must not be touched.
 import os
 
 Import("env")
@@ -16,12 +19,17 @@ TBOOT_BOOTLOADER = os.path.join(env.subst("$PROJECT_DIR"), "bootloader", "prebui
 if not os.path.isfile(TBOOT_BOOTLOADER):
     raise SystemExit("T-Boot bootloader missing: run bootloader/build.sh (%s)" % TBOOT_BOOTLOADER)
 OTADATA_SIZE = 0x2000
+BOOT_STATE_OFFSET = "0x12000"
+BOOT_STATE_SIZE = 0x1000
 
 build_dir = env.subst("$BUILD_DIR")
 os.makedirs(build_dir, exist_ok=True)
 blank = os.path.join(build_dir, "otadata_blank.bin")
 with open(blank, "wb") as f:
     f.write(b"\xff" * OTADATA_SIZE)
+blank_state = os.path.join(build_dir, "bootstate_blank.bin")
+with open(blank_state, "wb") as f:
+    f.write(b"\xff" * BOOT_STATE_SIZE)
 
 images = []
 for offset, image in env.get("FLASH_EXTRA_IMAGES", []):
@@ -31,6 +39,7 @@ for offset, image in env.get("FLASH_EXTRA_IMAGES", []):
         images.append((offset, TBOOT_BOOTLOADER))
     else:
         images.append((offset, image))
+images.append((BOOT_STATE_OFFSET, blank_state))
 env.Replace(FLASH_EXTRA_IMAGES=images)
 
 # main.py already expanded the images into the esptool arguments: patch them too.
@@ -41,4 +50,6 @@ for i, item in enumerate(flags):
         flags[i] = blank
     elif str(item).endswith("bootloader.bin") and i > 0:
         flags[i] = TBOOT_BOOTLOADER
+if BOOT_STATE_OFFSET not in flags:
+    flags += [BOOT_STATE_OFFSET, blank_state]
 env.Replace(UPLOADERFLAGS=flags)

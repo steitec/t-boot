@@ -8,7 +8,8 @@ bool isMounted = false;
 
 namespace LittleFSManager {
 bool begin() {
-    isMounted = LittleFS.begin(true, STORAGE_MOUNT, 10, STORAGE_LABEL);
+    // Never format here: "storage" is smaller since layout 2, and its old content has to be moved first.
+    isMounted = LittleFS.begin(false, STORAGE_MOUNT, 10, STORAGE_LABEL);
     return isMounted;
 }
 bool mounted() { return isMounted; }
