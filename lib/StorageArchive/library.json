@@ -1,0 +1,7 @@
+{
+  "name": "StorageArchive",
+  "version": "1.0.0",
+  "description": "Packs files into one checked archive and finds room for it, for moving the storage partition (no Arduino dependency)",
+  "frameworks": "*",
+  "platforms": "*"
+}

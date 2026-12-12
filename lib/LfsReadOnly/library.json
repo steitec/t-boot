@@ -1,0 +1,8 @@
+{
+  "name": "LfsReadOnly",
+  "version": "2.9.3",
+  "description": "littlefs v2.9.3 (BSD-3-Clause), read only, prefix lfsro_ so that it can live next to the Arduino LittleFS library. Reads the storage partition of layout 1",
+  "license": "BSD-3-Clause",
+  "frameworks": "*",
+  "platforms": "*"
+}
