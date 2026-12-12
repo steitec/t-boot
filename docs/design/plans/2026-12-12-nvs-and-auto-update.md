@@ -121,7 +121,9 @@ std::vector<Entry>&)` mit `struct Entry { std::string path; bool dir; std::vecto
 
 - [ ] `esp_ota_begin` lehnt den Untertyp `test` ab, daher direkt mit `esp_partition_*` schreiben und mit
   `esp_image_verify` prüfen. `HttpReader` aus `FirmwareInstaller` in eine eigene Datei ziehen und mitnutzen.
-- [ ] `WiFiManager` zählt ein laufendes Update als Download. Gemerkte und abgelehnte Version im NVS (`updver`, `updbad`).
+- [ ] `WiFiManager` zählt ein laufendes Update als Download. Das gefundene Update liegt in `/system/update.json` und wird beim Laden
+  erneut geprüft; abgelehnte Version im NVS (`updbad`). Der erste Sektor wird zuletzt geschrieben. Beim Start wird nur
+  Platz 1 repariert, nur ihn prüft `tbootReturnToLauncher()`.
 - [ ] Gerät mit Test-URL und Testschlüssel: Update 1 → 2 → 1; WLAN mitten im Download aus; verändertes Image, falsche
   Signatur, ältere Version. Commit.
 

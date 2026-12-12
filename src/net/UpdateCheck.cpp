@@ -116,7 +116,7 @@ void loop() {
                 forget();
             }
             Serial.printf("[update] newest %s, running %s%s\n", current.version.c_str(), TBOOT_VERSION,
-                          have ? ": update available" : "");
+                          available() ? ": update available" : "");
         } else {
             Serial.printf("[update] check failed: %s\n", err.c_str());
         }
