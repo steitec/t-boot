@@ -221,7 +221,7 @@ from it (Bruce 1.17, merged image from a GitHub release with redirect, sha256 ch
 
 Not yet tested on hardware:
 
-- time via NTP, battery level
+- battery level
 - the other catalog entries (MeshCore, Saitama, CAIRN, RNode, Meshtastic text UI)
 
 Note on TFT_eSPI: on the ESP32-S3 with Arduino core 2.0.x, `-D USE_FSPI_PORT` is required; otherwise the device

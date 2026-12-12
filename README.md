@@ -86,6 +86,9 @@ Tested on T-Deck and T-Deck Plus hardware:
 - Install from the SD card, plain and merged images
 - Meshtastic 2.8.3 (MUI): runs unmodified; its settings survive switching to the other slot and back
 - Bruce 1.17 and t-64 from the catalog
+- WiFi switch in the settings, time via NTP
+- Keyboard light and sleep, with the [T-Keyboard firmware](https://github.com/steitec/t-keyboard) on the keyboard
+  controller
 
 ## Limits and not yet tested
 
@@ -98,7 +101,7 @@ Tested on T-Deck and T-Deck Plus hardware:
 - Meshtastic's factory reset also erases T-Boot's WiFi credentials and settings.
 - Unmodified firmwares share the system NVS; only the `spiffs` data is kept per slot.
 - HTTPS certificates are not verified; downloads are protected by the sha256 from the catalog.
-- Not yet tested on hardware: MeshCore, Saitama, CAIRN, RNode, Meshtastic text UI, time via NTP, battery level.
+- Not yet tested on hardware: MeshCore, Saitama, CAIRN, RNode, Meshtastic text UI, battery level.
 
 ## License
 
