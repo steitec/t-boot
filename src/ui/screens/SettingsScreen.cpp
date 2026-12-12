@@ -19,11 +19,15 @@ const uint8_t kSleepMinutes[] = {0, 1, 5, 10};
 
 struct State {
     lv_obj_t* wifiLabel;
+    lv_obj_t* scanBtn;
     lv_timer_t* timer;
 };
 
 void updateWifi(State* st) {
-    if (WiFiManager::connected())
+    lv_obj_set_state(st->scanBtn, LV_STATE_DISABLED, !Settings::wifiOn);
+    if (!Settings::wifiOn)
+        lv_label_set_text(st->wifiLabel, LV_SYMBOL_CLOSE " Off");
+    else if (WiFiManager::connected())
         lv_label_set_text_fmt(st->wifiLabel, LV_SYMBOL_WIFI " %s  (%s)", WiFiManager::ssid().c_str(), WiFiManager::ip().c_str());
     else
         lv_label_set_text(st->wifiLabel, LV_SYMBOL_CLOSE " Not connected");
@@ -37,6 +41,12 @@ void askPassword(const WifiNetwork& n) {
     }
     String ssid = n.ssid;
     Dialogs::textInput("Password for " + ssid, "Password", true, [ssid](const String& pw) { WiFiManager::connect(ssid, pw); });
+}
+
+void wifiCb(lv_event_t* e) {
+    Settings::wifiOn = lv_obj_has_state(static_cast<lv_obj_t*>(lv_event_get_target(e)), LV_STATE_CHECKED);
+    Settings::save();  // WiFiManager::loop() switches the radio
+    updateWifi(static_cast<State*>(lv_event_get_user_data(e)));
 }
 
 void scanCb(lv_event_t*) {
@@ -135,9 +145,13 @@ lv_obj_t* create() {
     auto* st = new State{};
 
     section(scr, LV_SYMBOL_WIFI " WiFi", p.blue);
+    lv_obj_t* r = row(scr, "WiFi on");
+    lv_obj_t* wifiSw = lv_switch_create(r);
+    if (Settings::wifiOn) lv_obj_add_state(wifiSw, LV_STATE_CHECKED);
+    lv_obj_add_event_cb(wifiSw, wifiCb, LV_EVENT_VALUE_CHANGED, st);
     st->wifiLabel = lv_label_create(scr);
-    lv_obj_t* r = row(scr, nullptr);
-    lv_obj_t* first = Ui::button(r, LV_SYMBOL_REFRESH " Scan & connect", scanCb);
+    r = row(scr, nullptr);
+    st->scanBtn = Ui::button(r, LV_SYMBOL_REFRESH " Scan & connect", scanCb);
     Ui::button(r, LV_SYMBOL_TRASH " Forget", forgetCb);
 
     section(scr, LV_SYMBOL_POWER " Boot", p.sage);
@@ -208,7 +222,7 @@ lv_obj_t* create() {
         lv_timer_delete(st->timer);
         delete st;
     });
-    lv_group_focus_obj(first);
+    lv_group_focus_obj(Settings::wifiOn ? st->scanBtn : wifiSw);
     return scr;
 }
 }  // namespace SettingsScreen

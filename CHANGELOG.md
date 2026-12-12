@@ -6,6 +6,11 @@ the version from `git describe` (see `scripts/tboot_version.py`), so builds betw
 
 ## Unreleased
 
+- Settings > WiFi: switch **WiFi on** (default on). Off keeps the radio off to save battery; the stored network is
+  kept. The catalog then says that WiFi is off and offers to turn it on. Without WiFi since power-on there is no
+  clock. Installed firmwares control WiFi themselves and are not affected.
+- WiFi goes off while T-Boot is asleep and reconnects after waking; a running catalog download finishes first.
+- Fixed: the WiFi scan could hang on "Scanning WiFi..." when T-Boot was still connecting to the stored network.
 - With the [T-Keyboard firmware](https://github.com/steitec/t-keyboard) on the keyboard controller (detected at start): Settings > Display
   **Keyboard light** (Off / Low / Medium / High, default Medium) and Settings > Power **Sleep after** (Off / 1 / 5 /
   10 min, default 5). The keyboard is lit at the chosen level; after the sleep time without input the display and

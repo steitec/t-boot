@@ -89,7 +89,7 @@ scripts/        flash adjustments, catalog_add.py, screenshot.py
 - **Catalog:** search + category filter, detail page with changelog and "Slot 1/2".
 - **SD:** pick a `.bin` file → pick a slot → install.
 - **Slots:** usage (flash + data folder), start/replace/delete/clear data.
-- **Settings:** WiFi (scan + password via the keyboard), auto-boot + delay, dark/light, format storage.
+- **Settings:** WiFi (on/off, scan + password via the keyboard; also off during sleep), auto-boot + delay, dark/light, format storage.
 - Trackball up/left = previous, down/right = next element, click = Enter.
 
 The installer accepts plain app images and merged images (bootloader + partition table + app at `0x10000`); for the

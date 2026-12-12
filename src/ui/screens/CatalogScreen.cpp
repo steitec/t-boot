@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include "Screens.h"
 #include "app/BootManager.h"
+#include "app/Settings.h"
 #include "config.h"
 #include "net/CatalogClient.h"
 #include "net/WiFiManager.h"
@@ -17,7 +18,9 @@ struct State {
     uint32_t generation = UINT32_MAX;
     CatalogClient::State lastState = CatalogClient::State::Idle;
     std::vector<String> categories;
+    uint32_t connectStartMs = 0;  // WiFi was just switched on here, refresh once connected; 0 = not waiting
 };
+constexpr uint32_t kConnectTimeoutMs = 20000;
 State* cur = nullptr;
 
 void openEntry(lv_event_t* e) {
@@ -77,21 +80,30 @@ void rebuildList(State* st) {
 }
 
 void updateStatus(State* st) {
+    if (st->connectStartMs) {
+        lv_label_set_text(st->status, LV_SYMBOL_WIFI " Connecting to WiFi...");
+        return;
+    }
     switch (CatalogClient::state()) {
         case CatalogClient::State::Loading: lv_label_set_text(st->status, LV_SYMBOL_REFRESH " Loading catalog..."); break;
         case CatalogClient::State::Error:
             lv_label_set_text_fmt(st->status, LV_SYMBOL_WARNING " %s", CatalogClient::lastError().c_str());
             break;
         case CatalogClient::State::Ready:
-            lv_label_set_text_fmt(st->status, "%u firmwares", static_cast<unsigned>(CatalogClient::entries().size()));
+            lv_label_set_text_fmt(st->status, "%u firmwares%s", static_cast<unsigned>(CatalogClient::entries().size()),
+                                  Settings::wifiOn ? "" : " - WiFi is off");
             break;
         default:
-            lv_label_set_text(st->status, WiFiManager::connected() ? "Press refresh" : "Offline - connect WiFi in Settings");
+            lv_label_set_text(st->status, !Settings::wifiOn ? "WiFi is off - press refresh" : WiFiManager::connected() ? "Press refresh" : "Offline - connect WiFi in Settings");
     }
 }
 
 void tick(lv_timer_t* t) {
     auto* st = static_cast<State*>(lv_timer_get_user_data(t));
+    if (st->connectStartMs && (WiFiManager::connected() || millis() - st->connectStartMs >= kConnectTimeoutMs)) {
+        st->connectStartMs = 0;
+        CatalogClient::refreshAsync();  // reports "No WiFi connection" after a timeout
+    }
     updateStatus(st);
     if (st->generation != CatalogClient::generation()) {
         st->generation = CatalogClient::generation();
@@ -101,7 +113,20 @@ void tick(lv_timer_t* t) {
 }
 
 void onFilterChanged(lv_event_t* e) { rebuildList(static_cast<State*>(lv_event_get_user_data(e))); }
-void onRefresh(lv_event_t*) { CatalogClient::refreshAsync(); }
+
+// WiFi is switched off in the settings: offer to switch it on. The catalog refreshes once connected.
+void offerWifi() {
+    Dialogs::choice("WiFi is off", "Turn WiFi on?", {"Turn on", "Cancel"}, [](int i) {
+        if (i != 0) return;
+        Settings::wifiOn = true;
+        Settings::save();
+        if (cur) cur->connectStartMs = millis() | 1;
+    });
+}
+void onRefresh(lv_event_t*) {
+    if (!Settings::wifiOn) offerWifi();
+    else if (!cur || !cur->connectStartMs) CatalogClient::refreshAsync();
+}
 
 // --- detail ------------------------------------------------------------------------
 void installCb(lv_event_t* e) {
@@ -118,6 +143,10 @@ void installCb(lv_event_t* e) {
     job.version = c.version;
     job.catalogId = c.id;
     job.sha256 = c.sha256;
+    if (!Settings::wifiOn) {
+        offerWifi();
+        return;
+    }
     if (!WiFiManager::connected()) {
         Dialogs::message("Offline", "Connect to WiFi first (Settings).");
         return;

@@ -2,17 +2,21 @@
 #include <Preferences.h>
 #include <WiFi.h>
 #include <time.h>
+#include "app/PowerSave.h"
+#include "app/Settings.h"
 #include "config.h"
+#include "installer/FirmwareInstaller.h"
+#include "net/CatalogClient.h"
 
 namespace {
 bool timeConfigured = false;
-bool scanning = false;
-}
+bool radioOn = false;
+uint32_t scanStartedMs = 0;
+constexpr uint32_t kScanRetryMs = 10000;
 
-namespace WiFiManager {
-void begin() {
+void startRadio() {
+    radioOn = true;
     WiFi.mode(WIFI_STA);
-    WiFi.persistent(false);
     WiFi.setAutoReconnect(true);
     Preferences p;
     p.begin("tboot_wifi", true);
@@ -20,9 +24,42 @@ void begin() {
     String pw = p.getString("pass", "");
     p.end();
     if (!s.isEmpty()) WiFi.begin(s.c_str(), pw.c_str());
+    Serial.println("[tboot] wifi on");
+}
+
+void stopRadio() {
+    radioOn = false;
+    WiFi.setAutoReconnect(false);
+    WiFi.disconnect();
+    WiFi.mode(WIFI_OFF);
+    Serial.println("[tboot] wifi off");
+}
+
+bool downloading() {
+    return CatalogClient::state() == CatalogClient::State::Loading ||
+           FirmwareInstaller::state() == FirmwareInstaller::State::Running;
+}
+
+void updateRadio() {
+    const bool want = Settings::wifiOn && !PowerSave::asleep();
+    if (want) {
+        if (!radioOn) startRadio();
+        return;
+    }
+    // Ask the driver, not radioOn: a reconnect that was already queued in the WiFi event task can
+    // start the radio again after it was switched off.
+    if (WiFi.getMode() != WIFI_OFF && !downloading()) stopRadio();
+}
+}  // namespace
+
+namespace WiFiManager {
+void begin() {
+    WiFi.persistent(false);
+    updateRadio();
 }
 
 void loop() {
+    updateRadio();
     if (!timeConfigured && WiFi.status() == WL_CONNECTED) {
         configTzTime(TZ_INFO, NTP_SERVER);
         timeConfigured = true;
@@ -45,12 +82,20 @@ String timeString() {
 }
 
 void startScan() {
-    scanning = true;
+    scanStartedMs = millis();
     WiFi.scanDelete();
     WiFi.scanNetworks(true, false);
 }
 
-bool scanDone() { return WiFi.scanComplete() >= 0; }
+bool scanDone() {
+    const int16_t n = WiFi.scanComplete();
+    if (n >= 0) return true;
+    if (n == WIFI_SCAN_RUNNING) return false;
+    // The driver refuses to scan while it is connecting, e.g. right after WiFi was switched on.
+    if (millis() - scanStartedMs >= kScanRetryMs) return true;
+    WiFi.scanNetworks(true, false);
+    return false;
+}
 
 std::vector<WifiNetwork> scanResults() {
     std::vector<WifiNetwork> out;
@@ -61,7 +106,6 @@ std::vector<WifiNetwork> scanResults() {
         for (auto& e : out) dup |= e.ssid == WiFi.SSID(i);
         if (!dup) out.push_back({WiFi.SSID(i), WiFi.RSSI(i), WiFi.encryptionType(i) != WIFI_AUTH_OPEN});
     }
-    scanning = false;
     return out;
 }
 
