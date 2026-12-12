@@ -1,0 +1,7 @@
+{
+  "name": "BootState",
+  "version": "1.0.0",
+  "description": "Records in the tbstate partition: which T-Boot place starts, finished migrations. Plain C, shared with the bootloader",
+  "frameworks": "*",
+  "platforms": "*"
+}
