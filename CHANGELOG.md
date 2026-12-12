@@ -4,7 +4,7 @@ T-Boot uses [semantic versioning](https://semver.org/). Releases are git tags `v
 the version from `git describe` (see `scripts/tboot_version.py`), so builds between releases show e.g.
 `0.1.0-3-gabc1234`.
 
-## 0.3.0 – unreleased
+## 0.3.0 – 2026-12-12
 
 - **T-Boot updates itself over WiFi.** Once per start it looks for a new version and offers it on the dashboard; the
   slots, their data and the settings are not changed. Updates are signed. T-Boot now has two places in flash: the new
