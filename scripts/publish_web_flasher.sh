@@ -25,12 +25,13 @@ sed "s/__VERSION__/$VER/" "$ROOT/web/index.html" > "$WT/index.html"
 curl -sSfL -o "$WT/dashboard.png" https://raw.githubusercontent.com/wiki/steitec/t-boot/images/dashboard.png
 touch "$WT/.nojekyll"
 
+# new_install_prompt_erase must be true: with false, ESP Web Tools erases the whole flash without asking.
 manifest() {  # name file offset
     cat > "$WT/$1" <<JSON
 {
   "name": "T-Boot",
   "version": "$VER",
-  "new_install_prompt_erase": false,
+  "new_install_prompt_erase": true,
   "new_install_improv_wait_time": 0,
   "builds": [
     { "chipFamily": "ESP32-S3", "parts": [ { "path": "$2", "offset": $3 } ] }
