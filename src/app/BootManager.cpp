@@ -2,6 +2,7 @@
 #include <Preferences.h>
 #include <esp_ota_ops.h>
 #include <mbedtls/sha256.h>
+#include "SelfState.h"
 #include "Settings.h"
 #include "net/CatalogClient.h"
 #include "config.h"
@@ -177,6 +178,12 @@ bool launch(int slot, String& error) {
     if (!p) { error = "Slot partition not found"; return false; }
     esp_app_desc_t desc;
     if (esp_ota_get_partition_description(p, &desc) != ESP_OK) { error = "Slot is empty"; return false; }
+    if (SelfState::layoutOk() && !SelfState::storageDone()) {
+        // Without it T-Boot does not know whose data is in the spiffs partition.
+        error = "The stored data was not moved yet. Insert an SD card and restart T-Boot.";
+        return false;
+    }
+    SelfState::confirm();  // T-Boot got this far, even if the 3 s are not over
     if (!SpiffsVault::prepareLaunch(slot, error)) return false;
 
     SlotStorage::markActive(slot);

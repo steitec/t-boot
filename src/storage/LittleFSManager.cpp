@@ -1,5 +1,6 @@
 #include "LittleFSManager.h"
 #include <LittleFS.h>
+#include "app/SelfState.h"
 #include "config.h"
 
 namespace {
@@ -8,8 +9,11 @@ bool isMounted = false;
 
 namespace LittleFSManager {
 bool begin() {
-    // Never format here: "storage" is smaller since layout 2, and its old content has to be moved first.
-    isMounted = LittleFS.begin(false, STORAGE_MOUNT, 10, STORAGE_LABEL);
+    if (SelfState::layoutOk() && !SelfState::storageDone()) {
+        isMounted = false;
+        return false;
+    }
+    isMounted = LittleFS.begin(true, STORAGE_MOUNT, 10, STORAGE_LABEL);
     return isMounted;
 }
 bool mounted() { return isMounted; }
@@ -47,8 +51,12 @@ bool removeRecursive(const String& path) {
 
 bool format() {
     LittleFS.end();
-    bool ok = LittleFS.format();
-    begin();
+    const esp_partition_t* p =
+        esp_partition_find_first(ESP_PARTITION_TYPE_DATA, ESP_PARTITION_SUBTYPE_DATA_SPIFFS, STORAGE_LABEL);
+    // Blank superblocks make begin() format the partition, also when it was never mounted.
+    bool ok = p && esp_partition_erase_range(p, 0, 2 * SPI_FLASH_SEC_SIZE) == ESP_OK;
+    if (ok && SelfState::layoutOk()) ok = SelfState::markStorageDone();
+    ok = begin() && ok;
     return ok;
 }
 }  // namespace LittleFSManager

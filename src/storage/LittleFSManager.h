@@ -3,7 +3,9 @@
 #include <FS.h>
 
 namespace LittleFSManager {
-bool begin();          // mounts the "storage" partition (formats on first use)
+// Mounts the "storage" partition. Call after StorageMigration::run(), which formats it on the first
+// start; a partition whose files still have to be moved is not mounted.
+bool begin();
 bool mounted();
 fs::FS& fs();
 size_t totalBytes();
