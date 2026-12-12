@@ -271,11 +271,13 @@ StorageMigration::Result move(String& detail, void (*announce)()) {
     }
     for (const auto& l : lost) detail += String(detail.isEmpty() ? "" : ", ") + l.c_str();
     if (!lost.empty() && !onSd) return Result::Failed;  // the archive stays, next start tries again
+    // Before the record: an archive left behind could bring back old files after a new installation.
+    // Without archive and record the next start finds the file system in its new size and is done.
+    if (inFlash) esp_partition_erase_range(area, flashAt, kBlock);
     if (!SelfState::markStorageDone()) {
         detail = "Cannot record the move";
         return Result::Failed;
     }
-    if (inFlash) esp_partition_erase_range(area, flashAt, kBlock);
     if (onSd) {
         SpiBus::Guard g;
         SD.remove(kSdKept);
