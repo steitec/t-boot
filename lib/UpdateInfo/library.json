@@ -1,0 +1,8 @@
+{
+  "name": "UpdateInfo",
+  "version": "1.0.0",
+  "description": "Reads update.json, compares versions and builds the signed text (no Arduino dependency)",
+  "frameworks": "*",
+  "platforms": "*",
+  "dependencies": { "bblanchon/ArduinoJson": "^7.2.0" }
+}
