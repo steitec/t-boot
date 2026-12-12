@@ -36,7 +36,7 @@
 <body>
 <main>
   <h1>T-Boot Web Flasher</h1>
-  <p class="version">Version 0.2.0 · LilyGO T-Deck and T-Deck Plus</p>
+  <p class="version">Version 0.3.0 · LilyGO T-Deck and T-Deck Plus</p>
   <img class="shot" src="dashboard.png" alt="T-Boot dashboard">
 
   <ol>
@@ -59,7 +59,8 @@
     </div>
     <div class="card update">
       <h2>Update</h2>
-      <p>Replaces only T-Boot itself. Keeps WiFi, settings, installed slots and their data.</p>
+      <p>Replaces T-Boot and its bootloader. Keeps WiFi, settings, installed slots and their data. From 0.2.0 or older,
+         the first start moves the stored data once and takes longer: do not switch off.</p>
       <esp-web-install-button manifest="manifest-update.json">
         <button slot="activate">Update T-Boot</button>
         <span slot="unsupported" class="unsupported">Your browser cannot flash devices. Use Chrome or Edge on a desktop computer.</span>

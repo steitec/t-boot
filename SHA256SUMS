@@ -1,2 +1,5 @@
-42490eb369a1d590b18ce2d5282c96fddc553fa159e3deb4da01e008d81c5ae3  t-boot-v0.2.0-full.bin
-0cbb1bb15698519b9268d66e19e5809c8eba34656a69b09ed2b2f5cff1fac4bd  t-boot-v0.2.0-update.bin
+acd5384e312e214b966ceaa90aba0457c5b94b01683410e76c042a0ae2260332  t-boot-v0.3.0-bootloader.bin
+f47a8ec3e9aff2318d896942282ad4fe37d6391c82914f54a5da8a37de1300c6  t-boot-v0.3.0-bootstate.bin
+f9184ef17b54078e6f85c9f5c602f34be9c05926ad59d3d8557a4fd33d0a5e9c  t-boot-v0.3.0-full.bin
+00aae38054375d0d1b30e4f5f4c711609fad82fbe73a1ad7115e49a84a55c70b  t-boot-v0.3.0-partitions.bin
+e3b09e805fd669faffb7be10b4be9aef623512ace11a124e30bfa862d5e99052  t-boot-v0.3.0-update.bin

@@ -1,0 +1,9 @@
+{
+  "layout": 2,
+  "version": "0.3.0",
+  "size": 1436992,
+  "sha256": "e3b09e805fd669faffb7be10b4be9aef623512ace11a124e30bfa862d5e99052",
+  "url": "https://steitec.github.io/t-boot/t-boot-v0.3.0-update.bin",
+  "notes": "- T-Boot updates itself over WiFi\n- More room for settings",
+  "signature": "MEQCIAzgYGiNsoDXCCzs/DXO1z2BY1DKCC6o0eVaXp7rXHYjAiA7fzgclxl+ZndBZcPD7VcUlInDELsY5y8QrvNyFU6wJw=="
+}

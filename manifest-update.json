@@ -1,9 +1,9 @@
 {
   "name": "T-Boot",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "new_install_prompt_erase": true,
   "new_install_improv_wait_time": 0,
   "builds": [
-    { "chipFamily": "ESP32-S3", "parts": [ { "path": "t-boot-v0.2.0-update.bin", "offset": 131072 } ] }
+    { "chipFamily": "ESP32-S3", "parts": [ { "path": "t-boot-v0.3.0-bootloader.bin", "offset": 0 }, { "path": "t-boot-v0.3.0-partitions.bin", "offset": 32768 }, { "path": "t-boot-v0.3.0-bootstate.bin", "offset": 73728 }, { "path": "t-boot-v0.3.0-update.bin", "offset": 131072 } ] }
   ]
 }
