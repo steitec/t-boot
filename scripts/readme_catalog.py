@@ -22,6 +22,7 @@ LINKS = {
     "meshtastic-text": "https://github.com/meshtastic/firmware",
     "rnode": "https://github.com/markqvist/RNode_Firmware",
     "bruce": "https://github.com/BruceDevices/firmware",
+    "ghostesp": "https://github.com/GhostESP-Revival/GhostESP",
     "tactility": "https://github.com/TactilityProject/Tactility",
 }
 GITHUB_RELEASE = re.compile(r"^(https://github\.com/[^/]+/[^/]+)/releases/")

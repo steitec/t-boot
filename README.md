@@ -61,6 +61,7 @@ These firmwares can be installed over WiFi from T-Boot's catalog
 <!-- CATALOG:BEGIN -->
 | Firmware | Version | Size | Category | Description |
 |---|---|---|---|---|
+| [MeshCom](https://github.com/icssw-org/MeshCom-Firmware) | 4.41a | 2.4 MB | Ham Radio | Text messages and positions over LoRa for radio amateurs. Needs a call sign and a 433 MHz T-Deck Plus. |
 | [CAIRN](https://github.com/cvhviz/CAIRN) | 140 | 4.2 MB | MeshCore | MeshCore companion with touch UI, works with the MeshCore apps. Built for the T-Deck Plus. |
 | [MCLite](https://github.com/laserir/MCLite) | 0.4.6 | 2.6 MB | MeshCore | Lightweight MeshCore messenger, set up with one config.json on the SD card. Built for the T-Deck Plus. |
 | [MeshCore Companion (BLE)](https://github.com/meshcore-dev/MeshCore) | 1.19.0 | 1.2 MB | MeshCore | MeshCore radio for the MeshCore phone app over Bluetooth. |
@@ -73,8 +74,11 @@ These firmwares can be installed over WiFi from T-Boot's catalog
 | [Meshtastic (MUI)](https://github.com/meshtastic/firmware) | 2.8.3 | 3.9 MB | Meshtastic | Off-grid LoRa mesh messenger with touch UI. |
 | [Meshtastic (text UI)](https://github.com/meshtastic/firmware) | 2.8.3 | 2.3 MB | Meshtastic | Off-grid LoRa mesh messenger, classic text screens. |
 | [RNode](https://github.com/markqvist/RNode_Firmware) | 1.86 | 1.3 MB | Reticulum | Reticulum LoRa modem (RNode) with status display. |
+| [Pisces Moon OS](https://github.com/FluidFortune/pisces-moon-os) | 1.2.0 | 1.7 MB | System | About 50 apps: radio tools, media, games. Logs WiFi and Bluetooth devices nearby all the time. Built for the T-Deck Plus. |
 | [Tactility](https://github.com/TactilityProject/Tactility) | 0.8.0 | 4.1 MB | System | Operating system with touch UI. Games and apps (Breakout, Snake, Doom and more) from its App Hub over WiFi. Built for the T-Deck Plus. |
 | [Bruce](https://github.com/pr3y/Bruce) | 1.17 | 4.4 MB | Tools | Multi-tool for WiFi, BLE, IR, RF and more. |
+| [GhostESP](https://github.com/GhostESP-Revival/GhostESP) | 2.2.2 | 3.7 MB | Tools | WiFi and Bluetooth analysis, captures for Wireshark, wardriving and apps. Only for networks you own or may test. |
+| [Lilyshark](https://github.com/maxmoneycash/lilyshark) | 0.1.0-alpha.7 | 823 KB | Tools | LoRa analyzer for Meshtastic, MeshCore and RNode traffic, with captures on the SD card (alpha). Starts with a US profile: choose yours first. |
 | [t-64 (C64 Emulator)](https://github.com/steitec/t-64) | 0.3.0 | 887 KB | Tools | Commodore 64 emulator: keyboard, trackball joystick, .d64 games, .crt cartridges and .t64 tapes from /c64/ on the SD card, sound. |
 | [t-SSH (SSH Terminal)](https://github.com/steitec/t-ssh) | 0.1.1 | 1.4 MB | Tools | SSH client like JuiceSSH: saved connections with favorites, special key bar, xterm-256color, six font sizes. |
 <!-- CATALOG:END -->
