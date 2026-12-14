@@ -255,6 +255,10 @@ Limitations:
   versions through T-Boot; the data is kept.
 - Meshtastic's factory reset erases the whole NVS, including T-Boot's WiFi credentials and settings.
 - The LittleFS image from the release (`littlefs-t-deck-tft-…bin`) is not installed; MUI runs without it.
+- The MUI version contains both UIs and shows the text UI if the saved settings say so. This happens after a switch
+  in MUI itself (reboot menu, long press on the Bluetooth/programming button) or after the text version ran with the
+  same data. Back to MUI: **System** page, press the trackball, **Reboot/Shutdown** > **Switch to MUI**. Settings are
+  kept, Bluetooth is switched off. The text version does not have this entry.
 - Back to T-Boot: switch off and on.
 
 Tested on the T-Deck (2026-12-04, Meshtastic 2.8.3 MUI): MUI runs from slot 1, region and channel survive restarts;
