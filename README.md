@@ -42,7 +42,7 @@ from an **online catalog** or the SD card, and unmodified firmwares run as they 
 
 ## Install in 2 minutes
 
-1. Open the **[web flasher](https://steitec.github.io/t-boot/)** in Chrome or Edge on a computer.
+1. Open the **[web flasher](https://steitec.github.io/t-boot/)** in Chrome, Edge or Firefox (151 or newer) on a computer.
 2. Connect the T-Deck by USB and click **Install T-Boot**. If the T-Deck is not found, hold the trackball pressed
    while plugging in USB.
 3. Switch the T-Deck off and on, open **Settings** and connect to WiFi.
