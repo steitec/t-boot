@@ -14,8 +14,8 @@ jobs:
   update:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with:
           repository: ${{ github.repository }}.wiki
           path: wiki
@@ -25,12 +25,14 @@ jobs:
           README.md wiki/Online-Catalog.md
       - working-directory: wiki
         run: |
+          git push --dry-run  # fails early if push access is broken
           git diff --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898289+github-actions[bot]@users.noreply.github.com"
           git commit -am "Online catalog: update firmware list"
           git push
       - run: |
+          git push --dry-run  # fails early if push access is broken
           git diff --quiet -- README.md && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898289+github-actions[bot]@users.noreply.github.com"
