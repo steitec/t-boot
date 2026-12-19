@@ -101,7 +101,7 @@ def main():
                                  text=True).stdout.split()
         if "nas" in remotes:
             run("git", "push", "nas", "main", cwd=a.catalog_dir)
-        # Update the firmware list on the wiki page Online-Catalog (best effort).
+        # Update the firmware list in the README and on the wiki page Online-Catalog (best effort).
         subprocess.run(["gh", "workflow", "run", "wiki-catalog.yml", "--repo", "steitec/t-boot"])
     print(f"done: {url}")
 

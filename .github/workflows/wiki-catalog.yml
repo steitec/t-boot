@@ -1,6 +1,6 @@
-# Writes the firmware list from catalog.json into the wiki page Online-Catalog.
+# Writes the firmware list from catalog.json into README.md and the wiki page Online-Catalog.
 # Runs daily, by hand, and after scripts/catalog_add.py (gh workflow run wiki-catalog.yml).
-name: Wiki catalog
+name: Catalog lists
 
 on:
   schedule:
@@ -22,11 +22,17 @@ jobs:
       - run: >
           python3 scripts/readme_catalog.py
           --url https://raw.githubusercontent.com/steitec/t-boot-catalog/main/catalog.json
-          wiki/Online-Catalog.md
+          README.md wiki/Online-Catalog.md
       - working-directory: wiki
         run: |
           git diff --quiet && exit 0
           git config user.name "github-actions[bot]"
           git config user.email "41898289+github-actions[bot]@users.noreply.github.com"
           git commit -am "Online catalog: update firmware list"
+          git push
+      - run: |
+          git diff --quiet -- README.md && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898289+github-actions[bot]@users.noreply.github.com"
+          git commit -m "README: update catalog list" -- README.md
           git push
