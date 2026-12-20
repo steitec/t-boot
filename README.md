@@ -80,7 +80,7 @@ These firmwares can be installed over WiFi from T-Boot's catalog
 | [GhostESP](https://github.com/GhostESP-Revival/GhostESP) | 2.2.2 | 3.7 MB | Tools | WiFi and Bluetooth analysis, captures for Wireshark, wardriving and apps. Only for networks you own or may test. |
 | [Lilyshark](https://github.com/maxmoneycash/lilyshark) | 0.1.0-alpha.7 | 823 KB | Tools | LoRa analyzer for Meshtastic, MeshCore and RNode traffic, with captures on the SD card (alpha). Starts with a US profile: choose yours first. |
 | [t-64 (C64 Emulator)](https://github.com/steitec/t-64) | 0.3.0 | 887 KB | Tools | Commodore 64 emulator: keyboard, trackball joystick, .d64 games, .crt cartridges and .t64 tapes from /c64/ on the SD card, sound. |
-| [t-NES (NES Emulator)](https://github.com/steitec/t-nes) | 0.1.1 | 1.1 MB | Tools | NES emulator: keyboard as gamepad (needs the T-Keyboard firmware), .nes games from /nes/ on the SD card, battery saves and 4 save states per game, sound. |
+| [t-NES (NES Emulator)](https://github.com/steitec/t-nes) | 0.2.0 | 1.1 MB | Tools | NES emulator: keyboard as gamepad (needs the T-Keyboard firmware), .nes games from /nes/ on the SD card, battery saves and 4 save states per game, sound. |
 | [t-SSH (SSH Terminal)](https://github.com/steitec/t-ssh) | 0.1.1 | 1.4 MB | Tools | SSH client like JuiceSSH: saved connections with favorites, special key bar, xterm-256color, six font sizes. |
 <!-- CATALOG:END -->
 
