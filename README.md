@@ -82,6 +82,7 @@ These firmwares can be installed over WiFi from T-Boot's catalog
 | [t-64 (C64 Emulator)](https://github.com/steitec/t-64) | 0.3.0 | 887 KB | Tools | Commodore 64 emulator: keyboard, trackball joystick, .d64 games, .crt cartridges and .t64 tapes from /c64/ on the SD card, sound. |
 | [t-NES (NES Emulator)](https://github.com/steitec/t-nes) | 0.2.0 | 1.1 MB | Tools | NES emulator: keyboard as gamepad (needs the T-Keyboard firmware), .nes games from /nes/ on the SD card, battery saves and 4 save states per game, sound. |
 | [t-SSH (SSH Terminal)](https://github.com/steitec/t-ssh) | 0.1.1 | 1.4 MB | Tools | SSH client like JuiceSSH: saved connections with favorites, special key bar, xterm-256color, six font sizes. |
+| [t-router (WiFi Router)](https://github.com/steitec/t-router) | 0.1.0 | 1.1 MB | Tools | WiFi router: connects to a WiFi and opens its own for up to 8 devices. QR code, fixed IPs, port forwards, all set up on the T-Deck. |
 <!-- CATALOG:END -->
 
 Your own `.bin` files can be installed from the SD card (**SD** → file → slot).
