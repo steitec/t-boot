@@ -3,7 +3,7 @@
 
 Reads catalog.json from the local clone of steitec/t-boot-catalog (default ~/t-boot-catalog)
 or, with --url, from the web. Updates README.md unless files are given; the workflow
-.github/workflows/wiki-catalog.yml uses it daily to update README.md and the wiki page
+.github/workflows/wiki-catalog.yml uses it to update README.md and the wiki page
 Online-Catalog.md.
 
   scripts/readme_catalog.py [--catalog ~/t-boot-catalog/catalog.json | --url URL] [FILE ...]

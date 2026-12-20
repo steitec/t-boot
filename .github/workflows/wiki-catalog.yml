@@ -1,10 +1,10 @@
 # Writes the firmware list from catalog.json into README.md and the wiki page Online-Catalog.
-# Runs daily, by hand, and after scripts/catalog_add.py (gh workflow run wiki-catalog.yml).
+# Runs every 6 hours, by hand, and after scripts/catalog_add.py (gh workflow run wiki-catalog.yml).
 name: Catalog lists
 
 on:
   schedule:
-    - cron: "17 4 * * *"
+    - cron: "17 */6 * * *"
   workflow_dispatch:
 
 permissions:

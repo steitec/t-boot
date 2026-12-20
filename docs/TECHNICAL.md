@@ -150,9 +150,12 @@ The script checks the image (first byte `0xE9`), uploads it, writes size and sha
 pushes. An entry with the same `--id` is replaced. If the image is already hosted by its project, `--url <URL>` links
 it instead of uploading. For GPL firmware always pass `--source` (required when redistributing the binaries).
 
+New upstream versions are added automatically: the workflow `update.yml` in t-boot-catalog checks the projects once a
+day, using the rules in its `sources.json`. Add a rule there for every new firmware.
+
 The workflow `wiki-catalog.yml` writes the updated list into the README and the wiki page Online-Catalog (between the
-`CATALOG` markers). `catalog_add.py` starts it; it also runs daily. It commits to `main`, so run `git pull --rebase`
-before pushing. To update the README by hand, use `scripts/readme_catalog.py`.
+`CATALOG` markers). `catalog_add.py` starts it; it also runs every 6 hours. It commits to `main`, so run
+`git pull --rebase` before pushing. To update the README by hand, use `scripts/readme_catalog.py`.
 
 ## Boot process and own bootloader
 
