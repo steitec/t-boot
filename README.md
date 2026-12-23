@@ -63,7 +63,7 @@ These firmwares can be installed over WiFi from T-Boot's catalog
 |---|---|---|---|---|
 | [MeshCom](https://github.com/icssw-org/MeshCom-Firmware) | 4.41a.12.20 | 2.4 MB | Ham Radio | Text messages and positions over LoRa for radio amateurs. Needs a call sign and a 433 MHz T-Deck Plus. |
 | [CAIRN](https://github.com/cvhviz/CAIRN) | 142 | 4.2 MB | MeshCore | MeshCore companion with touch UI, works with the MeshCore apps. Built for the T-Deck Plus. |
-| [MCLite](https://github.com/laserir/MCLite) | 0.4.6 | 2.6 MB | MeshCore | Lightweight MeshCore messenger, set up with one config.json on the SD card. Built for the T-Deck Plus. |
+| [MCLite](https://github.com/laserir/MCLite) | 0.4.7 | 2.6 MB | MeshCore | Lightweight MeshCore messenger, set up with one config.json on the SD card. Built for the T-Deck Plus. |
 | [MeshCore Companion (BLE)](https://github.com/meshcore-dev/MeshCore) | 1.19.0 | 1.2 MB | MeshCore | MeshCore radio for the MeshCore phone app over Bluetooth. |
 | [MeshCore Companion (USB)](https://github.com/meshcore-dev/MeshCore) | 1.19.0 | 643 KB | MeshCore | MeshCore radio for the MeshCore app over USB serial. |
 | [MeshCore Repeater](https://github.com/meshcore-dev/MeshCore) | 1.19.0 | 1.1 MB | MeshCore | Turns the T-Deck into a MeshCore repeater. |
