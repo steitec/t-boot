@@ -1,0 +1,7 @@
+{
+  "name": "ImageWriter",
+  "version": "1.0.0",
+  "description": "Writes an app image to flash with its first sector last",
+  "frameworks": "*",
+  "platforms": "*"
+}

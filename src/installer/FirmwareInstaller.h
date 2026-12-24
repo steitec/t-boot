@@ -1,9 +1,10 @@
 #pragma once
 #include <Arduino.h>
 
-// Writes a firmware image (from SD card or HTTP(S)) into an OTA slot using
-// esp_ota_*. Accepts plain app images and "merged" images (bootloader +
-// partition table + app at 0x10000) - for the latter only the app is written.
+// Writes a firmware image (from SD card or HTTP(S)) into an OTA slot. If
+// anything fails after writing has started, the slot is left empty.
+// Accepts plain app images and "merged" images (bootloader + partition table +
+// app at 0x10000) - for the latter only the app is written.
 namespace FirmwareInstaller {
 enum class Source { SdCard, Http };
 enum class State { Idle, Running, Done, Error };

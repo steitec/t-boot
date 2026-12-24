@@ -6,6 +6,7 @@
 #include <string.h>
 #include <memory>
 
+#include "PartitionFlash.h"
 #include "app/SelfState.h"
 #include "net/HttpReader.h"
 #include "net/UpdateCheck.h"
@@ -15,7 +16,6 @@ namespace {
 using SelfUpdater::State;
 
 constexpr uint32_t kSector = 4096;
-constexpr uint32_t kEraseStep = 65536;
 
 volatile State st = State::Idle;
 volatile uint32_t done = 0, total = 0;
@@ -29,46 +29,6 @@ void setMsg(const String& m) {
     xSemaphoreGive(msgLock);
 }
 
-// Sequential writer that holds back the first sector until finish().
-class PlaceWriter {
-public:
-    explicit PlaceWriter(const esp_partition_t* p) : part_(p), first_(new (std::nothrow) uint8_t[kSector]) {
-        // At once, so that the place is recognisably empty from now on.
-        ok_ = first_ && esp_partition_erase_range(part_, 0, kEraseStep) == ESP_OK;
-        erased_ = kEraseStep;
-    }
-    // `len` is a whole sector except for the last call.
-    bool write(const uint8_t* d, uint32_t len) {
-        if (!ok_ || pos_ + len > part_->size) return ok_ = false;
-        while (pos_ + len > erased_) {
-            if (esp_partition_erase_range(part_, erased_, kEraseStep) != ESP_OK) return ok_ = false;
-            erased_ += kEraseStep;
-        }
-        if (pos_ == 0) {
-            memset(first_.get(), 0xFF, kSector);
-            memcpy(first_.get(), d, len);
-        } else if (esp_partition_write(part_, pos_, d, len) != ESP_OK) {
-            return ok_ = false;
-        }
-        pos_ += len;
-        return true;
-    }
-    bool finish() {
-        if (!ok_ || esp_partition_write(part_, 0, first_.get(), kSector) != ESP_OK) return false;
-        esp_image_metadata_t meta;
-        const esp_partition_pos_t pos = {part_->address, part_->size};
-        if (esp_image_verify(ESP_IMAGE_VERIFY_SILENT, &pos, &meta) == ESP_OK) return true;
-        esp_partition_erase_range(part_, 0, kSector);
-        return false;
-    }
-
-private:
-    const esp_partition_t* part_;
-    std::unique_ptr<uint8_t[]> first_;
-    uint32_t pos_ = 0, erased_ = 0;
-    bool ok_ = false;
-};
-
 const esp_partition_t* inactive() { return SelfState::partition(3 - SelfState::place()); }
 
 bool copyRunning(const esp_partition_t* to) {
@@ -77,7 +37,7 @@ bool copyRunning(const esp_partition_t* to) {
     const esp_partition_pos_t pos = {from->address, from->size};
     std::unique_ptr<uint8_t[]> buf(new (std::nothrow) uint8_t[kSector]);
     if (!buf || esp_image_verify(ESP_IMAGE_VERIFY_SILENT, &pos, &meta) != ESP_OK) return false;
-    PlaceWriter w(to);
+    PartitionWriter w(PartitionFlash{to});
     for (uint32_t off = 0; off < meta.image_len; off += kSector) {
         const uint32_t n = std::min(kSector, (meta.image_len - off + 3) & ~3u);
         if (esp_partition_read(from, off, buf.get(), n) != ESP_OK || !w.write(buf.get(), n)) return false;
@@ -108,7 +68,7 @@ String download(const esp_partition_t* to) {
     mbedtls_sha256_init(&sha);
     mbedtls_sha256_starts_ret(&sha, 0);
     String error;
-    PlaceWriter w(to);
+    PartitionWriter w(PartitionFlash{to});
     while (error.isEmpty() && done < job.size) {
         const int n = readSector(r, buf.get());
         if (n <= 0) error = "Connection lost";

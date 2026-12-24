@@ -4,6 +4,7 @@
 #include <esp_ota_ops.h>
 #include <mbedtls/sha256.h>
 #include <memory>
+#include "PartitionFlash.h"
 #include "app/BootManager.h"
 #include "hardware/Display.h"
 #include "net/HttpReader.h"
@@ -111,59 +112,58 @@ bool run(String& error) {
     }
     if (!merged && total > part->size) { error = "Image is larger than the slot"; mbedtls_sha256_free(&sha); return false; }
 
-    setMsg("Preparing slot...");
-    esp_ota_handle_t ota = 0;
-    esp_err_t e = esp_ota_begin(part, OTA_WITH_SEQUENTIAL_WRITES, &ota);
-    if (e != ESP_OK) { error = String("esp_ota_begin: ") + esp_err_to_name(e); mbedtls_sha256_free(&sha); return false; }
+    // Merged image: read the start of the app before the old content of the slot is erased.
+    int n = headLen;
+    if (merged) {
+        n = readFull(*reader, chunk, kChunk);
+        if (n > 0) {
+            mbedtls_sha256_update(&sha, chunk, n);
+            done += n;
+        }
+        if (n < 0) error = "Read error / connection lost";
+        else if (n == 0 || chunk[0] != ESP_IMAGE_HEADER_MAGIC) error = "Merged image: no app at 0x10000";
+        if (!error.isEmpty()) { mbedtls_sha256_free(&sha); return false; }
+    }
 
+    setMsg("Preparing slot...");
+    PartitionWriter writer(PartitionFlash{part});  // the slot is empty from here until finish()
     uint32_t written = 0;
     auto fail = [&](const String& m) {
-        esp_ota_abort(ota);
         mbedtls_sha256_free(&sha);
-        error = m;
+        error = m + ". Slot " + (current.slot + 1) + " is now empty.";
         return false;
     };
-    auto write = [&](const uint8_t* d, size_t n) -> bool {
-        if (written + n > part->size) return false;
-        if (esp_ota_write(ota, d, n) != ESP_OK) return false;
-        written += n;
+    auto write = [&](uint8_t* d, uint32_t len) -> bool {
+        for (uint32_t off = 0; off < len; off += kChunk) {
+            const uint32_t part = std::min<uint32_t>(kChunk, len - off);
+            const uint32_t padded = (part + 3) & ~3u;  // only the last piece can be uneven
+            for (uint32_t i = part; i < padded; ++i) d[off + i] = 0xFF;
+            if (!writer.write(d + off, padded)) return false;
+            written += part;
+        }
         return true;
     };
 
-    if (!merged && !write(head, headLen)) return fail("Flash write failed");
-
     setMsg(merged ? "Writing app (merged image)..." : "Writing...");
-    bool firstAppChunk = merged;
-    while (true) {
-        int n = reader->read(chunk, kChunk);
-        if (n < 0) return fail("Read error / connection lost");
-        if (n == 0) break;
-        mbedtls_sha256_update(&sha, chunk, n);
-        done += n;
-        if (firstAppChunk) {
-            if (chunk[0] != ESP_IMAGE_HEADER_MAGIC) return fail("Merged image: no app at 0x10000");
-            firstAppChunk = false;
-        }
+    while (n > 0) {
         if (!write(chunk, n)) return fail("Flash write failed / image too large");
+        n = readFull(*reader, chunk, kChunk);
+        if (n < 0) return fail("Read error / connection lost");
+        if (n > 0) mbedtls_sha256_update(&sha, chunk, n);
+        done += n;
     }
-    if (written == 0) return fail("No app data in image");
 
     uint8_t digest[32];
     mbedtls_sha256_finish(&sha, digest);
-    mbedtls_sha256_free(&sha);
     if (!current.sha256.isEmpty()) {
         String want = current.sha256;
         want.toLowerCase();
-        if (toHex(digest, 32) != want) {
-            esp_ota_abort(ota);
-            error = "SHA256 mismatch - image rejected";
-            return false;
-        }
+        if (toHex(digest, 32) != want) return fail("SHA256 mismatch - image rejected");
     }
 
     setMsg("Verifying...");
-    e = esp_ota_end(ota);  // validates the image
-    if (e != ESP_OK) { error = String("Image invalid: ") + esp_err_to_name(e); return false; }
+    if (!writer.finish()) return fail("Image invalid");
+    mbedtls_sha256_free(&sha);
 
     String name = current.name;
     String version = current.version;

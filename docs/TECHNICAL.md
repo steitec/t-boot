@@ -101,11 +101,12 @@ src/app/        App (flow), BootManager (slots + boot pointer), SelfState (place
 src/ui/         UIManager, Theme (colours), DebugConsole, components/ (status bar, dialogs), screens/
 src/net/        WiFiManager, CatalogClient (JSON catalog + cache), UpdateCheck, UpdateSignature
 src/storage/    LittleFSManager, SlotStorage (isolation), SpiffsVault (spiffs backups), StorageMigration
-src/installer/  FirmwareInstaller (SD/HTTP(S) -> esp_ota_* into a slot), SelfUpdater (T-Boot into its other place)
+src/installer/  FirmwareInstaller (SD/HTTP(S) -> slot), SelfUpdater (T-Boot into its other place)
 src/hardware/   Display (ST7789 + LVGL), Input (GT911 touch, keyboard, trackball), Power
 lib/TBootApi/   header for firmwares that cooperate with T-Boot
 lib/SpiffsVaultPlan/  decision logic of the spiffs backups (host tests: pio test -e native)
 lib/BootState/  records in tbstate, shared by the bootloader and T-Boot (host tests)
+lib/ImageWriter/ writes an app image with its first sector last (host tests)
 lib/UpdateInfo/ reads update.json, compares versions (host tests)
 lib/StorageArchive/, lib/LfsReadOnly/  for moving the old storage partition
 bootloader/     own bootloader (ESP-IDF 4.4.7) + ready image in prebuilt/
@@ -128,6 +129,8 @@ scripts/        flash adjustments, catalog_add.py, screenshot.py, sign_update.py
 The installer accepts plain app images and merged images (bootloader + partition table + app at `0x10000`); for the
 latter only the app is written. If the catalog has a `sha256`, the file is checked against it and discarded on
 mismatch. TLS certificates are **not** verified, so integrity relies on the `sha256`.
+The first sector of the app is written last, after the `sha256` check. If an installation fails or the power is lost
+while the slot is being written, the slot is empty; the firmware that was in it before is gone.
 
 Slots installed outside the catalog (SD card, esptool) still show name and version from the catalog when their image
 matches an entry by sha256. T-Boot checks this at startup, after every catalog download and after an install; images
