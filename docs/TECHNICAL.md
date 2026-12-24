@@ -296,6 +296,10 @@ moves; updates over WiFi from place 1 to 2 and back; changed image, changed desc
 during the download; return from a crashing and from a damaged version; install on 0.2.0, on 0.3.0 and on empty
 storage.
 
+On 2026-12-24 (T-Deck Plus, 0.3.1): installing from the catalog with a lost connection and with a reset during the
+download, the slot is empty afterwards; complete install; update over WiFi with a lost connection (reserve copy
+restored and started), with a reset (place 1 repaired) and complete from place 2 to 1.
+
 Not yet tested on hardware:
 
 - battery level

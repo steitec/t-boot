@@ -4,10 +4,10 @@ T-Boot uses [semantic versioning](https://semver.org/). Releases are git tags `v
 the version from `git describe` (see `scripts/tboot_version.py`), so builds between releases show e.g.
 `0.1.0-3-gabc1234`.
 
-## Unreleased
+## 0.3.1 – 2026-12-24
 
 - Fixed: after an interrupted or rejected installation (connection lost, wrong sha256, reset) the slot still showed the
-  incomplete firmware, e.g. as "workspace". Now the slot is empty, and the error message says so. Leftovers from
+  incomplete firmware, e.g. as "workspace", and offered to start it. Now the slot is empty, and the error message says so. Leftovers from
   earlier versions: delete the slot or install again.
 
 ## 0.3.0 – 2026-12-12
