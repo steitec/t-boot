@@ -61,7 +61,7 @@ These firmwares can be installed over WiFi from T-Boot's catalog
 <!-- CATALOG:BEGIN -->
 | Firmware | Version | Size | Category | Description |
 |---|---|---|---|---|
-| [MeshCom](https://github.com/icssw-org/MeshCom-Firmware) | 4.41a.12.20 | 2.4 MB | Ham Radio | Text messages and positions over LoRa for radio amateurs. Needs a call sign and a 433 MHz T-Deck Plus. |
+| [MeshCom](https://github.com/icssw-org/MeshCom-Firmware) | 4.41a.12.24 | 2.4 MB | Ham Radio | Text messages and positions over LoRa for radio amateurs. Needs a call sign and a 433 MHz T-Deck Plus. |
 | [CAIRN](https://github.com/cvhviz/CAIRN) | 142 | 4.2 MB | MeshCore | MeshCore companion with touch UI, works with the MeshCore apps. Built for the T-Deck Plus. |
 | [MCLite](https://github.com/laserir/MCLite) | 0.4.7 | 2.6 MB | MeshCore | Lightweight MeshCore messenger, set up with one config.json on the SD card. Built for the T-Deck Plus. |
 | [MeshCore Companion (BLE)](https://github.com/meshcore-dev/MeshCore) | 1.19.0 | 1.2 MB | MeshCore | MeshCore radio for the MeshCore phone app over Bluetooth. |
@@ -71,8 +71,8 @@ These firmwares can be installed over WiFi from T-Boot's catalog
 | [Saitama](https://github.com/868meshbot/Saitama) | 1.6.7 | 2.6 MB | MeshCore | Standalone MeshCore messenger with keyboard UI. Built for the T-Deck Plus. |
 | [SigurdOS](https://github.com/hermes-gadget/SigurdOS-tdeck) | 1.0.0 | 2.7 MB | MeshCore | Standalone MeshCore messenger with a touch launcher UI (beta). |
 | [Wadamesh](https://github.com/ALLFATHER-BV/wadamesh) | beta_112 | 3.7 MB | MeshCore | MeshCore messenger with touch UI, maps from SD card or WiFi, and Lua apps. |
-| [Meshtastic (MUI)](https://github.com/meshtastic/firmware) | 2.8.3 | 3.9 MB | Meshtastic | Off-grid LoRa mesh messenger with touch UI. |
-| [Meshtastic (text UI)](https://github.com/meshtastic/firmware) | 2.8.3 | 2.3 MB | Meshtastic | Off-grid LoRa mesh messenger, classic text screens. |
+| [Meshtastic (MUI)](https://github.com/meshtastic/firmware) | 2.8.4 | 3.9 MB | Meshtastic | Off-grid LoRa mesh messenger with touch UI. |
+| [Meshtastic (text UI)](https://github.com/meshtastic/firmware) | 2.8.4 | 2.3 MB | Meshtastic | Off-grid LoRa mesh messenger, classic text screens. |
 | [RNode](https://github.com/markqvist/RNode_Firmware) | 1.86 | 1.3 MB | Reticulum | Reticulum LoRa modem (RNode) with status display. |
 | [Pisces Moon OS](https://github.com/FluidFortune/pisces-moon-os) | 1.2.0 | 1.7 MB | System | About 50 apps: radio tools, media, games. Logs WiFi and Bluetooth devices nearby all the time. Built for the T-Deck Plus. |
 | [Tactility](https://github.com/TactilityProject/Tactility) | 0.8.0 | 4.1 MB | System | Operating system with touch UI. Games and apps (Breakout, Snake, Doom and more) from its App Hub over WiFi. Built for the T-Deck Plus. |
