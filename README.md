@@ -75,7 +75,7 @@ These firmwares can be installed over WiFi from T-Boot's catalog
 | [Meshtastic (text UI)](https://github.com/meshtastic/firmware) | 2.8.4 | 2.3 MB | Meshtastic | Off-grid LoRa mesh messenger, classic text screens. |
 | [RNode](https://github.com/markqvist/RNode_Firmware) | 1.86 | 1.3 MB | Reticulum | Reticulum LoRa modem (RNode) with status display. |
 | [Pisces Moon OS](https://github.com/FluidFortune/pisces-moon-os) | 1.2.0 | 1.7 MB | System | About 50 apps: radio tools, media, games. Logs WiFi and Bluetooth devices nearby all the time. Built for the T-Deck Plus. |
-| [Tactility](https://github.com/TactilityProject/Tactility) | 0.8.0 | 4.1 MB | System | Operating system with touch UI. Games and apps (Breakout, Snake, Doom and more) from its App Hub over WiFi. Built for the T-Deck Plus. |
+| [Tactility](https://github.com/TactilityProject/Tactility) | 0.10.1 | 3.8 MB | System | Operating system with touch UI. Games and apps (Breakout, Snake, Doom and more) from its App Hub over WiFi. Built for the T-Deck Plus. |
 | [Bruce](https://github.com/pr3y/Bruce) | 1.17 | 4.4 MB | Tools | Multi-tool for WiFi, BLE, IR, RF and more. |
 | [GhostESP](https://github.com/GhostESP-Revival/GhostESP) | 2.2.2 | 3.7 MB | Tools | WiFi and Bluetooth analysis, captures for Wireshark, wardriving and apps. Only for networks you own or may test. |
 | [Lilyshark](https://github.com/maxmoneycash/lilyshark) | 0.1.0-alpha.7 | 823 KB | Tools | LoRa analyzer for Meshtastic, MeshCore and RNode traffic, with captures on the SD card (alpha). Starts with a US profile: choose yours first. |
